@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Authentication & Security &mdash; Koda (kodadev.in)</title>
+  <meta name="description" content="Security and authentication model in Koda: local session tokens, optional Google OAuth PKCE, AES-256 vault, and DNS rebinding protections." />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles/koda.css?v=20261031" />
+  <script>
+    (function() {
+      try {
+        const theme = localStorage.getItem('koda-theme-v3') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Background Video Layer & Fallback -->
+  <div class="bg-fallback" aria-hidden="true"></div>
+  <div class="video-layer" aria-hidden="true"></div>
+  <div class="video-shade" aria-hidden="true"></div>
+
+  <!-- Shared Navigation -->
+  <header class="site-nav" id="site-nav">
+    <div class="site-nav__inner">
+      <a href="/" class="site-nav__brand">koda</a>
+      
+      <nav class="site-nav__menu" id="site-menu" aria-label="Main navigation">
+        <a href="/capabilities.html" class="site-nav__link">Capabilities</a>
+        <a href="/byoa.html" class="site-nav__link">Providers</a>
+        <a href="/architecture.html" class="site-nav__link">Architecture</a>
+        <a href="/pricing.html" class="site-nav__link">Pricing</a>
+        <a href="/download.html" class="site-nav__link">Download</a>
+      </nav>
+
+      <div class="site-nav__actions">
+        <button type="button" class="btn-icon" id="theme-toggle" aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a href="/app.html" class="btn btn-primary nav-cta">Open workspace</a>
+        <button type="button" class="btn-icon nav-mobile-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="section" style="padding-top: var(--space-8); padding-bottom: var(--space-4);">
+    <div class="section-head">
+      <span class="type-data text-muted">LOCAL IDENTITY &amp; ACCESS CONTROL &middot; REV 001.2</span>
+      <h1 class="type-display" style="font-size: clamp(2.4rem, 5vw, 4rem); margin-top: 10px;">Local session authority. Zero lock-in.</h1>
+      <p class="type-body text-muted" style="max-width: 720px; margin-top: 14px;">Koda operates on a zero-trust local boundary. Every daemon launch creates a cryptographically unique session token that guards mutating REST operations and prevents unauthorized web scripts from probing local data.</p>
+    </div>
+  </section>
+
+  <!-- Key Auth Modules Grid -->
+  <section class="section">
+    <div class="grid-3">
+      
+      <!-- Module 1 -->
+      <div class="panel feature-card">
+        <div class="status-indicator">
+          <span class="status-dot status-dot--approved"></span>
+          <span class="type-data">PER_BOOT_TOKEN</span>
+        </div>
+        <h2 class="type-h2" style="font-size: 20px; margin-top: 14px;">High-entropy session token</h2>
+        <p class="type-body text-muted" style="margin-top: 8px;">A 256-bit cryptographically secure token is generated at boot. All mutating endpoints (<span class="type-data">POST /api/v1/*</span>) reject requests lacking the <span class="type-data">X-Koda-Session-Token</span> header.</p>
+      </div>
+
+      <!-- Module 2 -->
+      <div class="panel feature-card">
+        <div class="status-indicator">
+          <span class="status-dot status-dot--approved"></span>
+          <span class="type-data">OAUTH2_PKCE</span>
+        </div>
+        <h2 class="type-h2" style="font-size: 20px; margin-top: 14px;">Optional Google OAuth</h2>
+        <p class="type-body text-muted" style="margin-top: 8px;">Connect Google authentication when verified operator identity attribution is desired. Uses secure PKCE code verification. Cloud synchronization is not implemented; all workspace data remains strictly local on your workstation.</p>
+      </div>
+
+      <!-- Module 3 -->
+      <div class="panel feature-card">
+        <div class="status-indicator">
+          <span class="status-dot status-dot--approved"></span>
+          <span class="type-data">ANTI_REBINDING</span>
+        </div>
+        <h2 class="type-h2" style="font-size: 20px; margin-top: 14px;">DNS rebinding defense</h2>
+        <p class="type-body text-muted" style="margin-top: 8px;">Requests with unrecognized <span class="type-data">Host</span> or untrusted <span class="type-data">Origin</span> headers are instantly rejected with HTTP 403 Forbidden before reaching application routing.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- API Authentication Example -->
+  <section class="section">
+    <div class="panel" style="max-width: 800px; margin: 0 auto; padding: var(--space-6);">
+      <h2 class="type-h2" style="font-size: 20px;">Authenticated request contract</h2>
+      <p class="type-body text-muted" style="margin-top: 6px;">How external tools or local scripts communicate with the Koda daemon securely:</p>
+
+      <div class="panel" style="background: #000; font-family: var(--font-mono); font-size: 13px; line-height: 1.8; padding: 16px; margin-top: 16px;">
+        <div style="color: var(--text-muted);"># POST request requiring session token</div>
+        <div>curl -X POST http://127.0.0.1:8420/api/v1/workspace/context \</div>
+        <div style="padding-left: 20px;">-H "Content-Type: application/json" \</div>
+        <div style="padding-left: 20px;">-H "X-Koda-Session-Token: $KODA_SESSION_TOKEN" \</div>
+        <div style="padding-left: 20px;">-d '{"title":"API Security","content":"Verified","pinned":true}'</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security Audit Changelog & Finding A-1 Resolution -->
+  <section class="section">
+    <div class="panel" style="max-width: 800px; margin: 0 auto; padding: var(--space-6);">
+      <div class="status-indicator" style="margin-bottom: 8px;">
+        <span class="status-dot status-dot--approved"></span>
+        <span class="type-data">VERIFIED_SECURITY_FIX &middot; FINDING_A1</span>
+      </div>
+      <h2 class="type-h2" style="font-size: 20px;">Audited context-preview authorization</h2>
+      <p class="type-body text-muted" style="margin-top: 6px;">
+        As verified in the exhibition security review (Finding A-1), read-only inspection of prompt assembly via <span class="type-data">GET /api/v1/projects/:id/context-preview</span> is strictly bound to the local session authorization layer.
+      </p>
+
+      <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--panel-border); border-radius: 8px; padding: 14px; margin-top: 14px; font-size: 13px; line-height: 1.6;">
+        <div style="font-weight: 700; color: #fff; margin-bottom: 4px;">Zero-Trust Loopback Policy</div>
+        <div>Unauthenticated requests from malicious local browser scripts or unauthorized local loopback callers are rejected with <span class="type-data">HTTP 401 Unauthorized</span> and logged to the persistent security audit ledger. Verified by automated regression suite <span class="type-data">TestContextPreviewRequiresSessionAuthorization</span>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shared Footer -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand-wrap">
+        <div class="site-footer__huge-wordmark" aria-hidden="true">koda</div>
+      </div>
+      <div class="site-footer__content">
+        <div class="site-footer__links">
+          <a href="/capabilities.html">Capabilities</a>
+          <a href="/byoa.html">Providers</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/pricing.html">Pricing</a>
+          <a href="/download.html">Download</a>
+          <a href="/docs.html">Docs</a>
+          <a href="/legal.html">Legal</a>
+        </div>
+                <div class="legal-links-row" style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px;">
+          <a href="/privacy.html" class="text-muted">Privacy</a>
+          <a href="/terms.html" class="text-muted">Terms</a>
+          <a href="/cookies.html" class="text-muted">Cookies</a>
+          <a href="/disclaimer.html" class="text-muted">Disclaimer</a>
+          <a href="/licenses.html" class="text-muted">Licenses</a>
+          <a href="/accessibility.html" class="text-muted">Accessibility</a>
+          <a href="mailto:aarancooldki@gmail.com" class="text-muted">Contact: aarancooldki@gmail.com</a>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span class="type-small text-muted">&copy; <span id="current-year">2026</span> Koda &middot; kodadev.in</span>
+        <span class="type-data text-muted">Local workspace runtime</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/scripts/koda-shared.js?v=20261030"></script>
+</body>
+</html>
+

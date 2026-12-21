@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#030407" />
+  <title>Sign In &mdash; Koda Dev (kodadev.in)</title>
+  <meta name="description" content="Sign in or create an account on Koda Dev, the governed AI agent operating environment." />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles/koda.css?v=20261112" />
+  <link rel="stylesheet" href="/styles/login.css?v=20261112" />
+</head>
+<body>
+  <div class="auth-backdrop" aria-hidden="true"></div>
+  <div class="auth-grid-overlay" aria-hidden="true"></div>
+
+  <header class="auth-topbar">
+    <a href="/" class="auth-brand-link" aria-label="Koda Dev Home">
+      <img src="/icon.svg" alt="" class="auth-brand-mark" width="30" height="30" />
+      <span>koda dev</span>
+      <span class="auth-brand-tag">OS</span>
+    </a>
+    <nav class="auth-topbar-links" aria-label="Authentication navigation">
+      <a href="/auth.html" class="auth-topbar-link">Security</a>
+      <a href="/docs.html" class="auth-topbar-link">Docs</a>
+    </nav>
+  </header>
+
+  <main class="auth-shell">
+    <section class="auth-context" aria-label="Koda Dev platform overview">
+      <div class="auth-env-pill">
+        <span class="auth-env-dot" aria-hidden="true"></span>
+        <span>GOVERNED AI OPERATING ENVIRONMENT</span>
+      </div>
+      <h1 class="auth-context-title">Precision control for autonomous agents.</h1>
+      <p class="auth-context-copy">
+        Authenticate into your isolated Koda Dev workspace. Your conversations, preferences, sessions, and execution ledger stay strictly bound to your account.
+      </p>
+      <ul class="auth-spec-list">
+        <li class="auth-spec-item">
+          <span class="auth-spec-key">SESSION_AUTHORITY</span>
+          <span>HttpOnly server-side sessions with cryptographic token hashing</span>
+        </li>
+        <li class="auth-spec-item">
+          <span class="auth-spec-key">CREDENTIAL_VAULT</span>
+          <span>Argon2id password hashing with per-account isolation</span>
+        </li>
+        <li class="auth-spec-item">
+          <span class="auth-spec-key">APPROVAL_GATES</span>
+          <span>Human-in-the-loop governance for every workspace mutation</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="auth-card" id="koda-login-root" aria-live="polite">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:48px 0;color:var(--auth-muted);font-size:13px;">
+        <span class="auth-spinner" aria-hidden="true"></span>
+        <span>Initializing authentication&hellip;</span>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app/login-page.js?v=20261114_auth_v12"></script>
+</body>
+</html>

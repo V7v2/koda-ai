@@ -1,0 +1,212 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Providers &mdash; Koda (kodadev.in)</title>
+  <meta name="description" content="Bring-Your-Own-API provider capabilities matrix in Koda: OpenAI, Anthropic, Gemini, DeepSeek, Grok, Mistral, Meta Llama, and offline Diagnostic Sandbox." />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles/koda.css?v=20261031" />
+  <script>
+    (function() {
+      try {
+        const theme = localStorage.getItem('koda-theme-v3') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Background Video Layer & Fallback -->
+  <div class="bg-fallback" aria-hidden="true"></div>
+  <div class="video-layer" aria-hidden="true"></div>
+  <div class="video-shade" aria-hidden="true"></div>
+
+  <!-- Shared Navigation -->
+  <header class="site-nav" id="site-nav">
+    <div class="site-nav__inner">
+      <a href="/" class="site-nav__brand">koda</a>
+      
+      <nav class="site-nav__menu" id="site-menu" aria-label="Main navigation">
+        <a href="/capabilities.html" class="site-nav__link">Capabilities</a>
+        <a href="/byoa.html" class="site-nav__link is-active" aria-current="page">Providers</a>
+        <a href="/architecture.html" class="site-nav__link">Architecture</a>
+        <a href="/pricing.html" class="site-nav__link">Pricing</a>
+        <a href="/download.html" class="site-nav__link">Download</a>
+      </nav>
+
+      <div class="site-nav__actions">
+        <button type="button" class="btn-icon" id="theme-toggle" aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a href="/app.html" class="btn btn-primary nav-cta">Open workspace</a>
+        <button type="button" class="btn-icon nav-mobile-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="section" style="padding-top: var(--space-8); padding-bottom: var(--space-4);">
+    <div class="section-head">
+      <span class="type-data text-muted">ADAPTER CONTRACT &middot; 8 SUPPORTED ENGINES</span>
+      <h1 class="type-display" style="font-size: clamp(2.4rem, 5vw, 4rem); margin-top: 10px;">Direct provider inference without markups.</h1>
+      <p class="type-body text-muted" style="max-width: 720px; margin-top: 14px;">Connect your official developer keys directly to OpenAI, Anthropic, Google Gemini, DeepSeek, Grok, Mistral, and Meta Llama. Requests stream straight from your workstation to the provider's API. Zero telemetry, zero token surcharges, zero lock-in.</p>
+    </div>
+  </section>
+
+  <!-- Capabilities Matrix Table -->
+  <section class="section">
+    <div class="panel" style="overflow-x: auto; padding: 0;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Provider</th>
+            <th>Primary Models</th>
+            <th>Streaming</th>
+            <th>Tool Calling</th>
+            <th>Vision</th>
+            <th>Max Context</th>
+            <th>Custody Model</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight: 600;">Anthropic</td>
+            <td><span class="type-data">claude-3-7-sonnet, claude-3-5-haiku</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Native SSE</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+            <td><span class="type-data">200k tokens</span></td>
+            <td><span class="chip type-data">Direct BYOA</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">OpenAI</td>
+            <td><span class="type-data">gpt-4o, o3-mini, gpt-4.1-mini</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Native SSE</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+            <td><span class="type-data">128k tokens</span></td>
+            <td><span class="chip type-data">Direct BYOA</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Google Gemini</td>
+            <td><span class="type-data">gemini-2.0-flash, gemini-1.5-pro</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Native SSE</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+            <td><span class="type-data">1,000k tokens</span></td>
+            <td><span class="chip type-data">Direct BYOA</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">DeepSeek</td>
+            <td><span class="type-data">deepseek-reasoner (R1), deepseek-chat</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Native SSE</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--pending"></span> Chat only</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--rejected"></span> Text</span></td>
+            <td><span class="type-data">64k tokens</span></td>
+            <td><span class="chip type-data">Direct BYOA</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">xAI (Grok)</td>
+            <td><span class="type-data">grok-3, grok-2</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Native SSE</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+            <td><span class="type-data">128k tokens</span></td>
+            <td><span class="chip type-data">Direct BYOA</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Mistral AI</td>
+            <td><span class="type-data">mistral-large, codestral</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Native SSE</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--rejected"></span> Text</span></td>
+            <td><span class="type-data">128k tokens</span></td>
+            <td><span class="chip type-data">Direct BYOA</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Meta Llama</td>
+            <td><span class="type-data">llama-3.3-70b, llama-3.1-8b</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Native SSE</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--rejected"></span> Text</span></td>
+            <td><span class="type-data">128k tokens</span></td>
+            <td><span class="chip type-data">Direct BYOA</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Diagnostic Sandbox</td>
+            <td><span class="type-data">koda-diagnostic-v1</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Simulated</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Simulated</span></td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--rejected"></span> None</span></td>
+            <td><span class="type-data">8k tokens</span></td>
+            <td><span class="chip type-data">Offline (No Key)</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top: 14px; padding: 12px 16px; border-top: 1px solid var(--panel-border); font-size: 12.5px; color: var(--text-muted);">
+        <strong style="color: var(--text);">Testing Verification Status:</strong> The Diagnostic Sandbox is tested and operates offline with zero credentials. Anthropic, OpenAI, and Google Gemini adapters are verified against automated mock contract test suites. DeepSeek, Grok, Mistral, and Meta Llama use compatible endpoints and require user-supplied API keys for live inference.
+      </div>
+    </div>
+  </section>
+
+  <!-- Key Architecture Principles -->
+  <section class="section">
+    <div class="grid-3">
+      <div class="panel feature-card">
+        <h2 class="type-h2" style="font-size: 20px;">Zero markup pricing</h2>
+        <p class="type-body text-muted" style="margin-top: 8px;">You pay only the raw API rates established by each provider. A query costing \$0.002 on Anthropic costs you exactly \$0.002. Koda takes zero cut.</p>
+      </div>
+
+      <div class="panel feature-card">
+        <h2 class="type-h2" style="font-size: 20px;">Local key encryption</h2>
+        <p class="type-body text-muted" style="margin-top: 8px;">Keys are stored in your workstation's local state store using AES-256-GCM. Outbound calls initiate directly from the Go runtime to official API endpoints.</p>
+      </div>
+
+      <div class="panel feature-card">
+        <h2 class="type-h2" style="font-size: 20px;">Structured error handling</h2>
+        <p class="type-body text-muted" style="margin-top: 8px;">Missing or invalid credentials return actionable system errors rather than hallucinated completions, preventing accidental cost spikes or degraded responses.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shared Footer -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand-wrap">
+        <div class="site-footer__huge-wordmark" aria-hidden="true">koda</div>
+      </div>
+      <div class="site-footer__content">
+        <div class="site-footer__links">
+          <a href="/capabilities.html">Capabilities</a>
+          <a href="/byoa.html">Providers</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/pricing.html">Pricing</a>
+          <a href="/download.html">Download</a>
+          <a href="/docs.html">Docs</a>
+          <a href="/legal.html">Legal</a>
+        </div>
+                <div class="legal-links-row" style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px;">
+          <a href="/privacy.html" class="text-muted">Privacy</a>
+          <a href="/terms.html" class="text-muted">Terms</a>
+          <a href="/cookies.html" class="text-muted">Cookies</a>
+          <a href="/disclaimer.html" class="text-muted">Disclaimer</a>
+          <a href="/licenses.html" class="text-muted">Licenses</a>
+          <a href="/accessibility.html" class="text-muted">Accessibility</a>
+          <a href="mailto:aarancooldki@gmail.com" class="text-muted">Contact: aarancooldki@gmail.com</a>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span class="type-small text-muted">&copy; <span id="current-year">2026</span> Koda &middot; kodadev.in</span>
+        <span class="type-data text-muted">Local workspace runtime</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/scripts/koda-shared.js?v=20261030"></script>
+</body>
+</html>
+

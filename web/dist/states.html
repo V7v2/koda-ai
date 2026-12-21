@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koda &mdash; Dev States Harness</title>
+  <style>
+    /* ===== TOKENS (mirrors main.css Parts 1-4 exactly) ===== */
+    :root {
+      color-scheme: dark;
+
+      --bg-0: #090A0F;
+      --bg-1: #12141C;
+      --bg-2: #171A24;
+      --bg-3: #1C2030;
+      --bg-well: #0C0D13;
+
+      --line-0: #151822;
+      --line-1: #1E2230;
+      --line-2: #2A3044;
+      --line-3: #3A4260;
+
+      --tx-1: #F1F3F9;
+      --tx-2: #A6ACC0;
+      --tx-3: #6E7489;
+      --tx-inv: #090A0F;
+
+      --amber-500: #F59E0B;
+      --amber-600: #D97706;
+      --amber-400: #FBBF24;
+      --amber-a06: rgba(245,158,11,0.06);
+      --amber-a12: rgba(245,158,11,0.12);
+      --amber-a24: rgba(245,158,11,0.24);
+      --amber-a48: rgba(245,158,11,0.48);
+
+      --ok:       #4FB286;
+      --err:      #E5534B;
+      --idle:     #7C8AA5;
+      --ok-a12:   rgba(79,178,134,0.12);
+      --err-a12:  rgba(229,83,75,0.12);
+      --idle-a12: rgba(124,138,165,0.12);
+
+      --edge-light: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0) 38%);
+
+      --font-ui:   "Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+      --font-mono: "Geist Mono","JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+
+      --fs-micro: 11px; --lh-micro: 14px;
+      --fs-meta:  12px; --lh-meta:  16px;
+      --fs-body:  clamp(14px,0.9rem + 0.1vw,16px); --lh-body: 1.5;
+      --fs-lead:  clamp(16px,1rem + 0.2vw,19px);   --lh-lead: 1.45;
+      --fs-title: clamp(18px,1.1rem + 0.3vw,22px); --lh-title: 1.3;
+
+      --fw-reg: 400; --fw-med: 500; --fw-semi: 600;
+      --num: tabular-nums slashed-zero;
+
+      --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 20px;
+      --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+
+      --r-1: 4px; --r-2: 8px; --r-3: 12px; --r-4: 16px;
+
+      --hit: 44px;
+
+      --ease-out: cubic-bezier(0.2,0.7,0.2,1);
+      --ease-io:  cubic-bezier(0.65,0,0.35,1);
+      --t-fast: 120ms; --t-med: 200ms; --t-slow: 320ms;
+
+      --z-base: 0; --z-sticky: 20; --z-rail: 30; --z-drawer: 40; --z-sheet: 50; --z-toast: 60;
+
+      --safe-t: env(safe-area-inset-top,0px);
+      --safe-b: env(safe-area-inset-bottom,0px);
+
+      --sh-0: none;
+      --sh-1: inset 0 1px 0 rgba(255,255,255,0.035), 0 1px 0 rgba(0,0,0,0.65);
+      --sh-2: inset 0 1px 0 rgba(255,255,255,0.045), 0 1px 0 rgba(0,0,0,0.7),
+              0 10px 24px -12px rgba(0,0,0,0.75);
+      --sh-3: inset 0 1px 0 rgba(255,255,255,0.055), 0 1px 0 rgba(0,0,0,0.8),
+              0 24px 48px -16px rgba(0,0,0,0.85), 0 2px 8px rgba(0,0,0,0.5);
+      --sh-inset: inset 0 1px 2px rgba(0,0,0,0.6), inset 0 0 0 1px var(--line-0);
+
+      --ring: 0 0 0 2px var(--bg-0), 0 0 0 4px var(--amber-500);
+      --ring-soft: 0 0 0 1px var(--amber-a48), 0 0 0 4px var(--amber-a12);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root { --t-fast: 0ms; --t-med: 0ms; --t-slow: 0ms; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ===== BASE RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      background: var(--bg-0);
+      color: var(--tx-1);
+      font-family: var(--font-ui);
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-size: var(--fs-body);
+      line-height: var(--lh-body);
+      font-feature-settings: "ss01","cv11";
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+      padding: var(--s-8) var(--s-4) var(--s-16);
+      max-width: 1280px;
+      margin-inline: auto;
+    }
+
+    :focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--r-2); }
+    ::selection { background: var(--amber-a24); color: var(--tx-1); }
+    * { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+
+    /* ===== HARNESS LAYOUT ===== */
+    .harness-title {
+      font-size: var(--fs-title);
+      font-weight: var(--fw-semi);
+      color: var(--tx-1);
+      line-height: var(--lh-title);
+      margin: 0 0 var(--s-2) 0;
+    }
+
+    .harness-sub {
+      font-family: var(--font-mono);
+      font-size: var(--fs-meta);
+      color: var(--tx-3);
+      margin: 0 0 var(--s-8) 0;
+    }
+
+    .section {
+      margin-bottom: var(--s-10);
+    }
+
+    .section-rule {
+      height: 1px;
+      background: var(--line-1);
+      border: none;
+      margin: 0 0 var(--s-4) 0;
+    }
+
+    .section-label {
+      font-size: var(--fs-micro);
+      line-height: var(--lh-micro);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tx-3);
+      font-family: var(--font-ui);
+      font-weight: var(--fw-med);
+      margin: 0 0 var(--s-4) 0;
+      display: block;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--s-4);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: var(--s-4);
+    }
+
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-3);
+      align-items: flex-start;
+    }
+
+    .cell {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+
+    .cell-label {
+      font-size: var(--fs-micro);
+      color: var(--tx-3);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: var(--fw-med);
+    }
+
+    /* ===== SURFACES ===== */
+    .surface {
+      background: var(--bg-1);
+      border: 1px solid var(--line-1);
+      border-radius: var(--r-3);
+      box-shadow: var(--sh-1);
+      position: relative;
+    }
+
+    .surface::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--edge-light);
+      pointer-events: none;
+      mask: linear-gradient(#000, transparent 40%);
+    }
+
+    .surface--raised {
+      background: var(--bg-2);
+      border-color: var(--line-2);
+      box-shadow: var(--sh-2);
+    }
+
+    .well {
+      background: var(--bg-well);
+      border-radius: var(--r-2);
+      box-shadow: var(--sh-inset);
+    }
+
+    .surface-demo {
+      padding: var(--s-6);
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ===== LABEL ===== */
+    .label {
+      font-size: var(--fs-micro);
+      line-height: var(--lh-micro);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tx-3);
+      font-family: var(--font-ui);
+      font-weight: var(--fw-med);
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      height: 36px;
+      padding: 0 var(--s-4);
+      border-radius: var(--r-2);
+      border: 1px solid var(--line-2);
+      background: var(--bg-2);
+      color: var(--tx-1);
+      font: var(--fw-med) var(--fs-body)/1 var(--font-ui);
+      box-shadow: var(--sh-1);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s-2);
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast) var(--ease-out);
+    }
+
+    .btn:hover { background: var(--bg-3); border-color: var(--line-3); }
+    .btn:active { transform: translateY(1px); box-shadow: none; }
+    .btn[disabled], .btn:disabled { opacity: 0.4; pointer-events: none; }
+
+    .btn--primary { background: var(--amber-500); border-color: var(--amber-600); color: var(--tx-inv); }
+    .btn--primary:hover  { background: var(--amber-400); }
+    .btn--primary:active { background: var(--amber-600); }
+
+    .btn--ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--tx-2); }
+    .btn--ghost:hover { background: var(--bg-2); color: var(--tx-1); }
+
+    .btn--danger { color: var(--err); border-color: var(--err-a12); background: var(--err-a12); }
+
+    /* ===== INPUTS ===== */
+    .input {
+      height: 36px;
+      padding: 0 var(--s-3);
+      border-radius: var(--r-1);
+      border: 1px solid var(--line-1);
+      background: var(--bg-well);
+      color: var(--tx-1);
+      font: var(--fw-reg) var(--fs-body)/1 var(--font-ui);
+      box-shadow: var(--sh-inset);
+      transition: border-color var(--t-fast);
+      width: 100%;
+    }
+
+    .input::placeholder { color: var(--tx-3); }
+    .input:hover { border-color: var(--line-2); }
+    .input:focus { border-color: var(--amber-a48); box-shadow: var(--ring-soft), var(--sh-inset); outline: none; }
+    .input:invalid, .input[aria-invalid="true"] { border-color: var(--err); }
+
+    .input-error { font-size: var(--fs-meta); color: var(--err); margin-top: var(--s-1); }
+
+    .input--simulated-hover { border-color: var(--line-2); }
+    .input--simulated-focus { border-color: var(--amber-a48); box-shadow: var(--ring-soft), var(--sh-inset); }
+
+    /* ===== CHIPS ===== */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--s-2);
+      border-radius: var(--r-1);
+      border: 1px solid var(--line-1);
+      background: var(--bg-3);
+      color: var(--tx-2);
+      font-size: var(--fs-meta);
+      font-family: var(--font-ui);
+      white-space: nowrap;
+    }
+
+    .chip--amber { border-color: var(--amber-a24); background: var(--amber-a06); color: var(--amber-500); }
+    .chip--ok    { border-color: var(--ok-a12);    background: var(--ok-a12);    color: var(--ok); }
+    .chip--err   { border-color: var(--err-a12);   background: var(--err-a12);   color: var(--err); }
+    .chip--idle  { border-color: var(--idle-a12);  background: var(--idle-a12);  color: var(--idle); }
+
+    /* ===== SEGMENTED CONTROL ===== */
+    .seg-ctrl {
+      display: inline-flex;
+      background: var(--bg-well);
+      border-radius: var(--r-2);
+      padding: 2px;
+      gap: 2px;
+      box-shadow: var(--sh-inset);
+    }
+
+    .seg-ctrl__btn {
+      height: 28px;
+      padding: 0 var(--s-3);
+      border-radius: calc(var(--r-2) - 2px);
+      border: none;
+      background: transparent;
+      color: var(--tx-3);
+      font: var(--fw-med) var(--fs-meta)/1 var(--font-ui);
+      cursor: pointer;
+      transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+    }
+
+    .seg-ctrl__btn[aria-selected="true"] {
+      background: var(--bg-2);
+      color: var(--tx-1);
+      box-shadow: var(--sh-1);
+      border-bottom: 1px solid var(--amber-500);
+    }
+
+    /* ===== CONNECTION DOTS ===== */
+    .conn-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: var(--s-1);
+    }
+
+    .conn-dot--live           { background: var(--ok); }
+    .conn-dot--reconnecting   { background: var(--idle); animation: conn-pulse 1.4s ease-in-out infinite; }
+    .conn-dot--closed         { background: transparent; border: 1px solid var(--tx-3); }
+
+    @keyframes conn-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .conn-row {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      font-size: var(--fs-meta);
+      font-family: var(--font-mono);
+      color: var(--tx-3);
+      font-variant-numeric: var(--num);
+    }
+
+    /* ===== STATUS DOTS ===== */
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .status-dot--active     { background: var(--amber-500); animation: dot-pulse 1.4s ease-in-out infinite; }
+    .status-dot--ready      { background: var(--ok); }
+    .status-dot--cooling    { background: var(--idle); }
+    .status-dot--exhausted  { background: var(--err); }
+    .status-dot--expired    { background: transparent; border: 1px solid var(--err); }
+    .status-dot--error      { background: var(--err); }
+    @keyframes dot-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* ===== ACCOUNT ROW ===== */
+    .account-row {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      min-height: 56px;
+      padding: var(--s-3);
+      border-radius: var(--r-2);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: background var(--t-fast), border-color var(--t-fast);
+      position: relative;
+    }
+
+    .account-row:hover { background: var(--bg-2); border-color: var(--line-1); }
+    .account-row--active { background: var(--bg-2); border-left: 2px solid var(--amber-500); padding-left: calc(var(--s-3) - 1px); }
+    .account-row--cooling { opacity: 0.72; }
+
+    .account-row__body { flex: 1; min-width: 0; }
+    .account-row__label { font-size: var(--fs-body); font-weight: var(--fw-med); color: var(--tx-1); }
+    .account-row__meta  { font-family: var(--font-mono); font-size: var(--fs-meta); color: var(--tx-3); font-variant-numeric: var(--num); }
+
+    .account-row__right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--s-1);
+      flex-shrink: 0;
+    }
+
+    /* ===== QUOTA METER ===== */
+    .quota-meter { display: flex; gap: 2px; align-items: center; }
+    .quota-tick { width: 10px; height: 4px; border-radius: 1px; background: var(--tx-2); }
+    .quota-tick--warn  { background: var(--amber-500); }
+    .quota-tick--err   { background: var(--err); }
+    .quota-tick--empty { background: var(--line-2); }
+
+    /* ===== TURN CARD ===== */
+    .turn-card {
+      padding: var(--s-4);
+      margin-bottom: 0;
+      transition: border-color var(--t-med), box-shadow var(--t-med);
+    }
+
+    .turn-card__header {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      height: 32px;
+      margin-bottom: var(--s-3);
+    }
+
+    .turn-card__model { font-weight: var(--fw-med); color: var(--tx-1); font-size: var(--fs-body); }
+    .turn-card__acct  { font-family: var(--font-mono); font-size: var(--fs-meta); color: var(--tx-3); font-variant-numeric: var(--num); }
+    .turn-card__metrics { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-meta); color: var(--tx-3); font-variant-numeric: var(--num); }
+
+    .turn-card__body { font-size: var(--fs-body); color: var(--tx-1); line-height: var(--lh-body); max-width: 68ch; }
+
+    .turn-card__footer {
+      display: flex;
+      gap: var(--s-2);
+      margin-top: var(--s-3);
+      opacity: 0;
+      transition: opacity var(--t-med);
+    }
+
+    .turn-card.is-complete .turn-card__footer { opacity: 1; }
+
+    .caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--amber-500);
+      vertical-align: text-bottom;
+      animation: caret-blink 1s steps(2) infinite;
+    }
+
+    @keyframes caret-blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .turn-card--streaming   { border-color: var(--amber-a48) !important; box-shadow: var(--ring-soft) !important; }
+    .turn-card--queued      { opacity: 0.7; }
+    .turn-card--errored     { border-left: 2px solid var(--err); }
+    .turn-card--interrupted { border-left: 2px solid var(--idle); }
+    .turn-card--superseded  { opacity: 0.55; }
+
+    .turn-skeleton { display: flex; flex-direction: column; gap: var(--s-2); }
+    .skel-line { height: 10px; border-radius: var(--r-1); background: var(--bg-3); }
+    .skel-line:nth-child(2) { width: 80%; }
+    .skel-line:nth-child(3) { width: 60%; }
+
+    .turn-card--collapsed .turn-card__body {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-height: 1.5em;
+    }
+
+    /* ===== ROUTER PANEL ===== */
+    .router-panel { padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); }
+    .router-panel__header { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
+
+    .decision-line { font-family: var(--font-mono); font-size: var(--fs-meta); color: var(--tx-2); font-variant-numeric: var(--num); line-height: 1.4; }
+    .decision-line .model-name { color: var(--tx-1); font-weight: var(--fw-med); }
+    .decision-line .sep { color: var(--tx-3); }
+
+    .decision-chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+
+    .router-progress { height: 2px; background: var(--line-1); border-radius: 1px; overflow: hidden; position: relative; }
+    .router-progress__bar { position: absolute; inset: 0; background: var(--amber-500); width: 30%; animation: router-indeterminate 1.1s linear infinite; }
+
+    @keyframes router-indeterminate { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+
+    .router-panel--overridden { border-left: 2px solid var(--amber-500); }
+    .router-panel--fallback   { border-left: 2px solid var(--idle); }
+    .router-panel--failed     { border-left: 2px solid var(--err); }
+
+    /* ===== TRACE ===== */
+    .trace { position: relative; padding-left: var(--s-8); min-height: 180px; }
+    .trace__track    { position: absolute; left: 7px; top: 0; bottom: 0; width: 1px; background: var(--line-1); }
+    .trace__progress { position: absolute; left: 7px; top: 0; width: 1px; background: var(--amber-500); transform-origin: top; transform: scaleY(var(--trace-p, 0)); transition: transform var(--t-med) var(--ease-out); }
+
+    .trace__node {
+      position: absolute;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg-1);
+      border: 1.5px solid var(--line-2);
+      transform: translateX(-7px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trace__node--live    { border-color: var(--amber-500); background: var(--amber-500); animation: node-pulse 1.4s ease-in-out infinite; }
+    .trace__node--live::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--amber-a24); }
+    .trace__node--done    { background: var(--tx-2);  border-color: var(--tx-2); }
+    .trace__node--failed  { background: var(--err);   border-color: var(--err); }
+    .trace__node--dissent { border-color: var(--amber-500); background: var(--bg-1); }
+
+    @keyframes node-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+    .trace-step { margin-bottom: var(--s-6); font-size: var(--fs-meta); color: var(--tx-2); }
+    .trace-step__label { margin-top: var(--s-2); font-size: var(--fs-micro); color: var(--tx-3); letter-spacing: 0.04em; }
+
+    /* ===== CONSENSUS BLOCK ===== */
+    .consensus-block { padding: var(--s-6); position: relative; overflow: hidden; }
+    .consensus-block__header { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); }
+
+    .agreement-meter { display: flex; gap: var(--s-1); align-items: center; }
+    .agreement-tick { width: 16px; height: 6px; border-radius: 1px; background: var(--line-2); transition: background var(--t-med); position: relative; }
+    .agreement-tick--agree   { background: var(--amber-500); }
+    .agreement-tick--abstain { background: transparent; border: 1px solid var(--tx-3); }
+    .agreement-tick--dissent { background: transparent; border: 1px solid var(--idle); overflow: hidden; }
+    .agreement-tick--dissent::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(45deg, var(--idle) 0, var(--idle) 1px, transparent 1px, transparent 4px);
+    }
+
+    .consensus-block__body { font-size: var(--fs-lead); color: var(--tx-1); line-height: var(--lh-lead); max-width: 68ch; margin-bottom: var(--s-4); }
+
+    .consensus-block__amber-edge { position: absolute; top: 0; left: 0; right: 100%; height: 1px; background: var(--amber-500); transition: right var(--t-slow) var(--ease-out); }
+    .consensus-block.is-reached .consensus-block__amber-edge { right: 0; }
+
+    .dissent-notes { display: flex; flex-direction: column; gap: var(--s-3); margin-bottom: var(--s-4); }
+    .dissent-row   { display: flex; align-items: flex-start; gap: var(--s-3); }
+    .dissent-node  { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--amber-500); background: var(--bg-1); flex-shrink: 0; margin-top: 2px; }
+    .dissent-reason { font-size: var(--fs-body); color: var(--tx-2); }
+
+    .consensus-block--split .consensus-block__header .label { color: var(--err); }
+    .consensus-block__actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+
+    /* ===== ROUND HEADER ===== */
+    .round-header { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); }
+    .round-header__rule { flex: 1; height: 1px; background: var(--line-1); }
+
+    /* ===== TOAST ===== */
+    .toast {
+      background: var(--bg-2);
+      border: 1px solid var(--line-2);
+      border-radius: var(--r-3);
+      padding: var(--s-3) var(--s-4);
+      box-shadow: var(--sh-2);
+      max-width: 360px;
+      font-size: var(--fs-body);
+      color: var(--tx-1);
+    }
+
+    .toast--err { border-left: 2px solid var(--err); }
+    .toast--ok  { border-left: 2px solid var(--ok); }
+
+    /* ===== BOOT SCREEN ===== */
+    .boot-screen-demo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s-4);
+      padding: var(--s-8);
+      min-height: 160px;
+    }
+
+    .boot-spinner {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid var(--amber-500);
+      border-top-color: transparent;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .boot-label { font-family: var(--font-mono); font-size: var(--fs-meta); color: var(--tx-3); letter-spacing: 0.08em; }
+
+    /* ===== NUM UTILITY ===== */
+    .num { font-family: var(--font-mono); font-variant-numeric: var(--num); }
+  </style>
+</head>
+<body>
+
+  <h1 class="harness-title">Koda &mdash; Dev States Harness</h1>
+  <p class="harness-sub">Every component in every state. No external dependencies.</p>
+
+  <!-- ============================================================
+       SECTION: Surfaces & Elevation
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Surfaces &amp; Elevation</span>
+    <div class="grid-3">
+      <div class="cell">
+        <span class="cell-label">surface (bg-1, sh-1)</span>
+        <div class="surface surface-demo">
+          <span style="color:var(--tx-2);font-size:var(--fs-meta);">Surface base</span>
+        </div>
+      </div>
+      <div class="cell">
+        <span class="cell-label">surface--raised (bg-2, sh-2)</span>
+        <div class="surface surface--raised surface-demo">
+          <span style="color:var(--tx-2);font-size:var(--fs-meta);">Raised surface</span>
+        </div>
+      </div>
+      <div class="cell">
+        <span class="cell-label">well (bg-well, sh-inset)</span>
+        <div class="well surface-demo">
+          <span style="color:var(--tx-2);font-size:var(--fs-meta);">Well / inset</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Buttons
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Buttons &mdash; all variants &amp; states</span>
+    <div class="flex-row">
+      <div class="cell">
+        <span class="cell-label">Default</span>
+        <button class="btn">Default</button>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Hover (simulated)</span>
+        <button class="btn" style="background:var(--bg-3);border-color:var(--line-3);">Hover</button>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Active (simulated)</span>
+        <button class="btn" style="transform:translateY(1px);box-shadow:none;">Active</button>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Disabled</span>
+        <button class="btn" disabled>Disabled</button>
+      </div>
+    </div>
+
+    <div class="flex-row" style="margin-top:var(--s-4);">
+      <div class="cell">
+        <span class="cell-label">Primary</span>
+        <button class="btn btn--primary">Primary</button>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Primary hover</span>
+        <button class="btn btn--primary" style="background:var(--amber-400);">Primary hover</button>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Primary active</span>
+        <button class="btn btn--primary" style="background:var(--amber-600);">Primary active</button>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Primary disabled</span>
+        <button class="btn btn--primary" disabled>Disabled</button>
+      </div>
+    </div>
+
+    <div class="flex-row" style="margin-top:var(--s-4);">
+      <div class="cell">
+        <span class="cell-label">Ghost</span>
+        <button class="btn btn--ghost">Ghost</button>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Ghost hover</span>
+        <button class="btn btn--ghost" style="background:var(--bg-2);color:var(--tx-1);">Ghost hover</button>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Ghost disabled</span>
+        <button class="btn btn--ghost" disabled>Disabled</button>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Danger</span>
+        <button class="btn btn--danger">Danger</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Inputs
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Inputs</span>
+    <div class="grid-4">
+      <div class="cell">
+        <span class="cell-label">Default</span>
+        <input class="input" type="text" placeholder="Placeholder text" />
+      </div>
+      <div class="cell">
+        <span class="cell-label">Hover (simulated)</span>
+        <input class="input input--simulated-hover" type="text" value="Hover state" style="border-color:var(--line-2);" />
+      </div>
+      <div class="cell">
+        <span class="cell-label">Focus (simulated)</span>
+        <input class="input" type="text" value="Focus state" style="border-color:var(--amber-a48);box-shadow:var(--ring-soft),var(--sh-inset);" />
+      </div>
+      <div class="cell">
+        <span class="cell-label">Invalid</span>
+        <input class="input" type="text" value="bad@" aria-invalid="true" />
+        <span class="input-error">Invalid input value</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Chips
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Chips &mdash; all variants</span>
+    <div class="flex-row">
+      <div class="cell"><span class="cell-label">Default</span><span class="chip">Default</span></div>
+      <div class="cell"><span class="cell-label">Amber</span><span class="chip chip--amber">Amber</span></div>
+      <div class="cell"><span class="cell-label">OK</span><span class="chip chip--ok">OK</span></div>
+      <div class="cell"><span class="cell-label">Error</span><span class="chip chip--err">Error</span></div>
+      <div class="cell"><span class="cell-label">Idle</span><span class="chip chip--idle">Idle</span></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Segmented Control
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Segmented Control</span>
+    <div class="flex-row">
+      <div class="cell">
+        <span class="cell-label">Three segments, first active</span>
+        <div class="seg-ctrl" role="tablist">
+          <button class="seg-ctrl__btn" role="tab" aria-selected="true">Latest</button>
+          <button class="seg-ctrl__btn" role="tab" aria-selected="false">Rounds</button>
+          <button class="seg-ctrl__btn" role="tab" aria-selected="false">Trace</button>
+        </div>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Second active</span>
+        <div class="seg-ctrl" role="tablist">
+          <button class="seg-ctrl__btn" role="tab" aria-selected="false">Latest</button>
+          <button class="seg-ctrl__btn" role="tab" aria-selected="true">Rounds</button>
+          <button class="seg-ctrl__btn" role="tab" aria-selected="false">Trace</button>
+        </div>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Third active</span>
+        <div class="seg-ctrl" role="tablist">
+          <button class="seg-ctrl__btn" role="tab" aria-selected="false">Latest</button>
+          <button class="seg-ctrl__btn" role="tab" aria-selected="false">Rounds</button>
+          <button class="seg-ctrl__btn" role="tab" aria-selected="true">Trace</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Connection Indicators
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Connection Indicators</span>
+    <div class="flex-row">
+      <div class="conn-row"><span class="conn-dot conn-dot--live"></span>Live</div>
+      <div class="conn-row"><span class="conn-dot conn-dot--reconnecting"></span>Reconnecting</div>
+      <div class="conn-row"><span class="conn-dot conn-dot--closed"></span>Closed</div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Account Rows
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Account Rows</span>
+    <div class="surface" style="padding:var(--s-2);">
+
+      <!-- Active -->
+      <div class="account-row account-row--active">
+        <span class="status-dot status-dot--active"></span>
+        <div class="account-row__body">
+          <div class="account-row__label">GPT-4o (Active)</div>
+          <div class="account-row__meta">sk-...a3f2 &middot; org-koda</div>
+        </div>
+        <div class="account-row__right">
+          <div class="quota-meter">
+            <span class="quota-tick"></span><span class="quota-tick"></span>
+            <span class="quota-tick"></span><span class="quota-tick"></span>
+            <span class="quota-tick"></span>
+          </div>
+          <span class="chip chip--amber">Active</span>
+        </div>
+      </div>
+
+      <!-- Ready -->
+      <div class="account-row">
+        <span class="status-dot status-dot--ready"></span>
+        <div class="account-row__body">
+          <div class="account-row__label">Claude 3.5 Sonnet</div>
+          <div class="account-row__meta">sk-ant-...b91c</div>
+        </div>
+        <div class="account-row__right">
+          <div class="quota-meter">
+            <span class="quota-tick"></span><span class="quota-tick"></span>
+            <span class="quota-tick"></span><span class="quota-tick"></span>
+            <span class="quota-tick empty"></span>
+          </div>
+          <span class="chip chip--ok">Ready</span>
+        </div>
+      </div>
+
+      <!-- Cooling -->
+      <div class="account-row account-row--cooling">
+        <span class="status-dot status-dot--cooling"></span>
+        <div class="account-row__body">
+          <div class="account-row__label">Gemini 1.5 Pro</div>
+          <div class="account-row__meta">AIza...4k2p &middot; cooling 48s</div>
+        </div>
+        <div class="account-row__right">
+          <div class="quota-meter">
+            <span class="quota-tick"></span><span class="quota-tick"></span>
+            <span class="quota-tick quota-tick--warn"></span>
+            <span class="quota-tick quota-tick--empty"></span>
+            <span class="quota-tick quota-tick--empty"></span>
+          </div>
+          <span class="chip chip--idle">Cooling</span>
+        </div>
+      </div>
+
+      <!-- Exhausted -->
+      <div class="account-row">
+        <span class="status-dot status-dot--exhausted"></span>
+        <div class="account-row__body">
+          <div class="account-row__label">GPT-4 Turbo</div>
+          <div class="account-row__meta">sk-...9f01 &middot; quota exhausted</div>
+        </div>
+        <div class="account-row__right">
+          <div class="quota-meter">
+            <span class="quota-tick quota-tick--err"></span>
+            <span class="quota-tick quota-tick--empty"></span>
+            <span class="quota-tick quota-tick--empty"></span>
+            <span class="quota-tick quota-tick--empty"></span>
+            <span class="quota-tick quota-tick--empty"></span>
+          </div>
+          <span class="chip chip--err">Exhausted</span>
+        </div>
+      </div>
+
+      <!-- Expired -->
+      <div class="account-row">
+        <span class="status-dot status-dot--expired"></span>
+        <div class="account-row__body">
+          <div class="account-row__label">Mistral Large</div>
+          <div class="account-row__meta">key expired &middot; renew</div>
+        </div>
+        <div class="account-row__right">
+          <span class="chip chip--err">Expired</span>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div class="account-row">
+        <span class="status-dot status-dot--error"></span>
+        <div class="account-row__body">
+          <div class="account-row__label">Cohere Command</div>
+          <div class="account-row__meta">503 &mdash; upstream error</div>
+        </div>
+        <div class="account-row__right">
+          <span class="chip chip--err">Error</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Quota Meters
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Quota Meters</span>
+    <div class="flex-row">
+      <div class="cell">
+        <span class="cell-label">Full (100%)</span>
+        <div class="quota-meter">
+          <span class="quota-tick"></span><span class="quota-tick"></span>
+          <span class="quota-tick"></span><span class="quota-tick"></span>
+          <span class="quota-tick"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <span class="cell-label">80%</span>
+        <div class="quota-meter">
+          <span class="quota-tick"></span><span class="quota-tick"></span>
+          <span class="quota-tick"></span><span class="quota-tick"></span>
+          <span class="quota-tick quota-tick--empty"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <span class="cell-label">40%</span>
+        <div class="quota-meter">
+          <span class="quota-tick"></span><span class="quota-tick"></span>
+          <span class="quota-tick quota-tick--warn"></span>
+          <span class="quota-tick quota-tick--empty"></span>
+          <span class="quota-tick quota-tick--empty"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <span class="cell-label">20% (warn)</span>
+        <div class="quota-meter">
+          <span class="quota-tick quota-tick--warn"></span>
+          <span class="quota-tick quota-tick--empty"></span>
+          <span class="quota-tick quota-tick--empty"></span>
+          <span class="quota-tick quota-tick--empty"></span>
+          <span class="quota-tick quota-tick--empty"></span>
+        </div>
+      </div>
+      <div class="cell">
+        <span class="cell-label">0% (err)</span>
+        <div class="quota-meter">
+          <span class="quota-tick quota-tick--err"></span>
+          <span class="quota-tick quota-tick--empty"></span>
+          <span class="quota-tick quota-tick--empty"></span>
+          <span class="quota-tick quota-tick--empty"></span>
+          <span class="quota-tick quota-tick--empty"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Turn Cards
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Turn Cards</span>
+    <div class="grid-3">
+
+      <!-- Queued / skeleton -->
+      <div class="cell">
+        <span class="cell-label">Queued (skeleton)</span>
+        <div class="surface turn-card turn-card--queued">
+          <div class="turn-card__header">
+            <span class="chip chip--idle">Queued</span>
+          </div>
+          <div class="turn-skeleton">
+            <div class="skel-line"></div>
+            <div class="skel-line"></div>
+            <div class="skel-line"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opening -->
+      <div class="cell">
+        <span class="cell-label">Opening</span>
+        <div class="surface turn-card">
+          <div class="turn-card__header">
+            <span class="turn-card__model">Claude 3.5 Sonnet</span>
+            <span class="turn-card__acct">acct-02</span>
+            <span class="turn-card__metrics num">0 tok</span>
+          </div>
+          <div class="turn-card__body">
+            Establishing connection...<span class="caret"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Streaming -->
+      <div class="cell">
+        <span class="cell-label">Streaming</span>
+        <div class="surface turn-card turn-card--streaming">
+          <div class="turn-card__header">
+            <span class="turn-card__model">GPT-4o</span>
+            <span class="turn-card__acct">acct-01</span>
+            <span class="turn-card__metrics num">1,284 tok</span>
+          </div>
+          <div class="turn-card__body">
+            The primary mechanism here relies on attention patterns that emerge from transformer layers trained on large corpora<span class="caret"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complete -->
+      <div class="cell">
+        <span class="cell-label">Complete</span>
+        <div class="surface turn-card is-complete">
+          <div class="turn-card__header">
+            <span class="turn-card__model">GPT-4o</span>
+            <span class="turn-card__acct">acct-01</span>
+            <span class="turn-card__metrics num">2,048 tok &middot; 3.2s</span>
+          </div>
+          <div class="turn-card__body">
+            Based on the evidence presented, the optimal approach involves a hybrid retrieval strategy combined with re-ranking.
+          </div>
+          <div class="turn-card__footer">
+            <button class="btn btn--ghost" style="height:28px;font-size:var(--fs-meta);">Copy</button>
+            <button class="btn btn--ghost" style="height:28px;font-size:var(--fs-meta);">Cite</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsed -->
+      <div class="cell">
+        <span class="cell-label">Collapsed</span>
+        <div class="surface turn-card turn-card--collapsed is-complete">
+          <div class="turn-card__header">
+            <span class="turn-card__model">Gemini 1.5 Pro</span>
+            <span class="turn-card__acct">acct-03</span>
+            <span class="turn-card__metrics num">892 tok</span>
+          </div>
+          <div class="turn-card__body">
+            This is a long response that has been collapsed and should appear as a single truncated line because the card state is set to collapsed and overflow is hidden.
+          </div>
+        </div>
+      </div>
+
+      <!-- Interrupted -->
+      <div class="cell">
+        <span class="cell-label">Interrupted</span>
+        <div class="surface turn-card turn-card--interrupted">
+          <div class="turn-card__header">
+            <span class="turn-card__model">Mistral Large</span>
+            <span class="chip chip--idle">Interrupted</span>
+          </div>
+          <div class="turn-card__body">
+            Partial response &mdash; stream was cancelled by user before completion.
+          </div>
+        </div>
+      </div>
+
+      <!-- Errored -->
+      <div class="cell">
+        <span class="cell-label">Errored</span>
+        <div class="surface turn-card turn-card--errored">
+          <div class="turn-card__header">
+            <span class="turn-card__model">Cohere Command</span>
+            <span class="chip chip--err">Error</span>
+          </div>
+          <div class="turn-card__body">
+            503 Service Unavailable &mdash; upstream model returned an error. Retrying with fallback account.
+          </div>
+        </div>
+      </div>
+
+      <!-- Superseded -->
+      <div class="cell">
+        <span class="cell-label">Superseded</span>
+        <div class="surface turn-card turn-card--superseded is-complete">
+          <div class="turn-card__header">
+            <span class="turn-card__model">GPT-4 Turbo</span>
+            <span class="chip chip--idle">Superseded</span>
+          </div>
+          <div class="turn-card__body">
+            This response was superseded by a later override and is shown at reduced opacity.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Router Panel
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Router Panel &mdash; all states</span>
+    <div class="grid-3">
+
+      <!-- Idle -->
+      <div class="cell">
+        <span class="cell-label">Idle</span>
+        <div class="surface router-panel">
+          <div class="router-panel__header">
+            <span class="label">Omni-Router</span>
+            <span class="chip chip--idle">Idle</span>
+          </div>
+          <div class="decision-line">Awaiting prompt...</div>
+        </div>
+      </div>
+
+      <!-- Analyzing -->
+      <div class="cell">
+        <span class="cell-label">Analyzing (indeterminate)</span>
+        <div class="surface router-panel">
+          <div class="router-panel__header">
+            <span class="label">Omni-Router</span>
+            <span class="chip chip--amber">Analyzing</span>
+          </div>
+          <div class="decision-line">Scoring candidates...</div>
+          <div class="router-progress"><div class="router-progress__bar"></div></div>
+        </div>
+      </div>
+
+      <!-- Routed -->
+      <div class="cell">
+        <span class="cell-label">Routed</span>
+        <div class="surface router-panel">
+          <div class="router-panel__header">
+            <span class="label">Omni-Router</span>
+            <span class="chip chip--ok">Routed</span>
+          </div>
+          <div class="decision-line">
+            <span class="model-name">GPT-4o</span>
+            <span class="sep"> / </span>acct-01
+            <span class="sep"> &middot; </span>score 0.94
+          </div>
+          <div class="decision-chips">
+            <span class="chip">reasoning</span>
+            <span class="chip">long-ctx</span>
+            <span class="chip">priority-high</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overridden -->
+      <div class="cell">
+        <span class="cell-label">Overridden</span>
+        <div class="surface router-panel router-panel--overridden">
+          <div class="router-panel__header">
+            <span class="label">Omni-Router</span>
+            <span class="chip chip--amber">Overridden</span>
+          </div>
+          <div class="decision-line">
+            User pinned: <span class="model-name">Claude 3.5 Sonnet</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fallback -->
+      <div class="cell">
+        <span class="cell-label">Fallback</span>
+        <div class="surface router-panel router-panel--fallback">
+          <div class="router-panel__header">
+            <span class="label">Omni-Router</span>
+            <span class="chip chip--idle">Fallback</span>
+          </div>
+          <div class="decision-line">
+            Primary exhausted. Fallback: <span class="model-name">Gemini 1.5 Pro</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Failed -->
+      <div class="cell">
+        <span class="cell-label">Failed</span>
+        <div class="surface router-panel router-panel--failed">
+          <div class="router-panel__header">
+            <span class="label">Omni-Router</span>
+            <span class="chip chip--err">Failed</span>
+          </div>
+          <div class="decision-line">All candidates unavailable. No route found.</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Consensus Block
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Consensus Block &mdash; all states</span>
+    <div class="grid-3">
+
+      <!-- Forming -->
+      <div class="cell">
+        <span class="cell-label">Forming</span>
+        <div class="surface consensus-block">
+          <div class="consensus-block__amber-edge"></div>
+          <div class="consensus-block__header">
+            <span class="label">Consensus</span>
+            <div class="agreement-meter">
+              <span class="agreement-tick agreement-tick--agree"></span>
+              <span class="agreement-tick"></span>
+              <span class="agreement-tick"></span>
+            </div>
+          </div>
+          <div class="consensus-block__body">Waiting for remaining responses...</div>
+        </div>
+      </div>
+
+      <!-- Reached -->
+      <div class="cell">
+        <span class="cell-label">Reached</span>
+        <div class="surface consensus-block is-reached">
+          <div class="consensus-block__amber-edge"></div>
+          <div class="consensus-block__header">
+            <span class="label">Consensus</span>
+            <div class="agreement-meter">
+              <span class="agreement-tick agreement-tick--agree"></span>
+              <span class="agreement-tick agreement-tick--agree"></span>
+              <span class="agreement-tick agreement-tick--agree"></span>
+            </div>
+            <span class="chip chip--ok">Reached</span>
+          </div>
+          <div class="consensus-block__body">All models agree: hybrid retrieval with BM25 + dense re-ranking provides the best trade-off for this use case.</div>
+          <div class="consensus-block__actions">
+            <button class="btn btn--primary">Accept</button>
+            <button class="btn">Explore</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split -->
+      <div class="cell">
+        <span class="cell-label">Split</span>
+        <div class="surface consensus-block consensus-block--split">
+          <div class="consensus-block__amber-edge" style="right:50%;"></div>
+          <div class="consensus-block__header">
+            <span class="label">Consensus</span>
+            <div class="agreement-meter">
+              <span class="agreement-tick agreement-tick--agree"></span>
+              <span class="agreement-tick agreement-tick--dissent"></span>
+              <span class="agreement-tick agreement-tick--abstain"></span>
+            </div>
+            <span class="chip chip--err">Split</span>
+          </div>
+          <div class="consensus-block__body">Models disagree. Review dissent below.</div>
+          <div class="dissent-notes">
+            <div class="dissent-row">
+              <div class="dissent-node"></div>
+              <div class="dissent-reason">Claude: dense-only retrieval is sufficient for structured queries and adds less latency overhead.</div>
+            </div>
+          </div>
+          <div class="consensus-block__actions">
+            <button class="btn btn--primary">Accept majority</button>
+            <button class="btn">Re-run</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Failed -->
+      <div class="cell">
+        <span class="cell-label">Failed</span>
+        <div class="surface consensus-block">
+          <div class="consensus-block__header">
+            <span class="label" style="color:var(--err);">Consensus</span>
+            <span class="chip chip--err">Failed</span>
+          </div>
+          <div class="consensus-block__body" style="color:var(--tx-2);">No quorum reached. All models returned errors or were unavailable.</div>
+          <div class="consensus-block__actions">
+            <button class="btn btn--danger">Retry</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Trace
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Trace &mdash; nodes: pending, live, done, failed, dissent</span>
+    <div class="grid-3">
+      <div class="cell">
+        <span class="cell-label">Mixed trace</span>
+        <div class="surface" style="padding:var(--s-4);">
+          <div class="trace" style="--trace-p:0.65;">
+            <div class="trace__track"></div>
+            <div class="trace__progress"></div>
+
+            <div style="position:relative;padding-bottom:var(--s-8);">
+              <div class="trace__node trace__node--done" style="top:0;"></div>
+              <div style="padding-left:var(--s-4);padding-top:1px;">
+                <div style="font-size:var(--fs-meta);font-weight:var(--fw-med);color:var(--tx-1);">Router</div>
+                <div style="font-size:var(--fs-micro);color:var(--tx-3);margin-top:2px;">Done &middot; 22ms</div>
+              </div>
+            </div>
+
+            <div style="position:relative;padding-bottom:var(--s-8);">
+              <div class="trace__node trace__node--done" style="top:0;"></div>
+              <div style="padding-left:var(--s-4);padding-top:1px;">
+                <div style="font-size:var(--fs-meta);font-weight:var(--fw-med);color:var(--tx-1);">Context build</div>
+                <div style="font-size:var(--fs-micro);color:var(--tx-3);margin-top:2px;">Done &middot; 88ms</div>
+              </div>
+            </div>
+
+            <div style="position:relative;padding-bottom:var(--s-8);">
+              <div class="trace__node trace__node--live" style="top:0;"></div>
+              <div style="padding-left:var(--s-4);padding-top:1px;">
+                <div style="font-size:var(--fs-meta);font-weight:var(--fw-med);color:var(--tx-1);">GPT-4o stream</div>
+                <div style="font-size:var(--fs-micro);color:var(--tx-3);margin-top:2px;">Streaming...</div>
+              </div>
+            </div>
+
+            <div style="position:relative;padding-bottom:var(--s-8);">
+              <div class="trace__node" style="top:0;"></div>
+              <div style="padding-left:var(--s-4);padding-top:1px;">
+                <div style="font-size:var(--fs-meta);font-weight:var(--fw-med);color:var(--tx-3);">Claude stream</div>
+                <div style="font-size:var(--fs-micro);color:var(--tx-3);margin-top:2px;">Pending</div>
+              </div>
+            </div>
+
+            <div style="position:relative;padding-bottom:var(--s-8);">
+              <div class="trace__node trace__node--failed" style="top:0;"></div>
+              <div style="padding-left:var(--s-4);padding-top:1px;">
+                <div style="font-size:var(--fs-meta);font-weight:var(--fw-med);color:var(--err);">Cohere stream</div>
+                <div style="font-size:var(--fs-micro);color:var(--tx-3);margin-top:2px;">Failed &middot; 503</div>
+              </div>
+            </div>
+
+            <div style="position:relative;">
+              <div class="trace__node trace__node--dissent" style="top:0;"></div>
+              <div style="padding-left:var(--s-4);padding-top:1px;">
+                <div style="font-size:var(--fs-meta);font-weight:var(--fw-med);color:var(--amber-500);">Dissent noted</div>
+                <div style="font-size:var(--fs-micro);color:var(--tx-3);margin-top:2px;">Claude disagrees</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Round Header
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Round Header</span>
+    <div class="round-header">
+      <span class="label">Round 2</span>
+      <div class="round-header__rule"></div>
+      <span class="chip chip--idle">3 models</span>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Toast
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Toast</span>
+    <div class="flex-row">
+      <div class="cell">
+        <span class="cell-label">OK</span>
+        <div class="toast toast--ok">Session saved successfully.</div>
+      </div>
+      <div class="cell">
+        <span class="cell-label">Error</span>
+        <div class="toast toast--err">Connection lost &mdash; reconnecting in 3s.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Boot Screen
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Boot Screen</span>
+    <div class="surface">
+      <div class="boot-screen-demo">
+        <div class="boot-spinner"></div>
+        <span class="boot-label">Initializing Koda...</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Label Utility
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Label Utility</span>
+    <div class="flex-row">
+      <span class="label">Section title</span>
+      <span class="label" style="color:var(--amber-500);">Amber label</span>
+      <span class="label" style="color:var(--err);">Error label</span>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION: Number Utility
+  ============================================================ -->
+  <section class="section">
+    <hr class="section-rule" />
+    <span class="section-label">Number Formatting (.num)</span>
+    <div class="flex-row">
+      <span class="num" style="font-size:var(--fs-body);color:var(--tx-2);">1,284,096 tok</span>
+      <span class="num" style="font-size:var(--fs-body);color:var(--tx-2);">$0.0042</span>
+      <span class="num" style="font-size:var(--fs-body);color:var(--tx-2);">3.14s</span>
+      <span class="num" style="font-size:var(--fs-body);color:var(--tx-2);">007/012</span>
+    </div>
+  </section>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Use &mdash; Koda (kodadev.in)</title>
+  <meta name="description" content="Terms of Use governing the Koda local workspace application." />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles/koda.css?v=20261031" />
+  <script>
+    (function() {
+      try {
+        const stored = localStorage.getItem('koda-theme-v3');
+        if (stored === 'light' || stored === 'dark') {
+          document.documentElement.setAttribute('data-theme', stored);
+        } else if (stored === 'system') {
+          const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="bg-fallback" aria-hidden="true"></div>
+  <div class="video-layer" aria-hidden="true"></div>
+  <div class="video-shade" aria-hidden="true"></div>
+
+  <!-- Shared Header Nav -->
+  <header class="site-nav" id="site-nav">
+    <div class="site-nav__inner">
+      <a href="/" class="site-nav__brand">koda</a>
+      
+      <nav class="site-nav__menu" id="site-menu" aria-label="Main navigation">
+        <a href="/capabilities.html" class="site-nav__link">Capabilities</a>
+        <a href="/byoa.html" class="site-nav__link">Providers</a>
+        <a href="/architecture.html" class="site-nav__link">Architecture</a>
+        <a href="/pricing.html" class="site-nav__link">Pricing</a>
+        <a href="/download.html" class="site-nav__link">Download</a>
+      </nav>
+
+      <div class="site-nav__actions">
+        <button type="button" class="btn-icon" id="theme-toggle" aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a href="/app.html" class="btn btn-primary nav-cta">Open workspace</a>
+        <button type="button" class="btn-icon nav-mobile-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="legal-container">
+    <div class="draft-notice" role="alert">
+      <strong>DRAFT: pending legal review</strong> &mdash; This draft agreement is prepared for compliance and evaluation purposes. It must be reviewed by legal counsel before commercial reliance.
+    </div>
+
+    <div class="legal-grid">
+      <aside class="legal-toc" aria-label="Table of contents">
+        <div class="legal-toc__title">Contents</div>
+        <a href="#license" class="legal-toc__link">1. License &amp; Scope</a>
+        <a href="#responsibilities" class="legal-toc__link">2. User Responsibilities</a>
+        <a href="#ai-caveats" class="legal-toc__link">3. AI Output Caveats</a>
+        <a href="#third-parties" class="legal-toc__link">4. Third-Party Services</a>
+        <a href="#disclaimer-warranty" class="legal-toc__link">5. No Warranty</a>
+        <a href="#limitation-liability" class="legal-toc__link">6. Limitation of Liability</a>
+        <a href="#termination" class="legal-toc__link">7. Termination</a>
+        <a href="#governing-law" class="legal-toc__link">8. Governing Law</a>
+      </aside>
+
+      <article class="legal-content">
+        <h1>Terms of Use</h1>
+        <p class="type-data text-muted">Last updated: [REPLACE: effective date]</p>
+
+        <section id="license">
+          <h2>1. License &amp; Scope</h2>
+          <p>These Terms of Use govern your access to and use of the Koda application, provided by <strong>[REPLACE: legal entity or proprietor name]</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;). By downloading, running, or accessing Koda, you agree to these Terms.</p>
+          <p>We grant you a personal, non-exclusive, revocable, non-transferable license to install and run Koda locally on your workstation for your own development and productivity tasks.</p>
+        </section>
+
+        <section id="responsibilities">
+          <h2>2. User Responsibilities</h2>
+          <p>When using Koda, you agree to:</p>
+          <ul>
+            <li><strong>Your Own API Keys:</strong> You provide your own API credentials (BYOK). You are solely responsible for any fees, quotas, or rate limits incurred with third-party model providers.</li>
+            <li><strong>Lawful Use:</strong> You will not use Koda to generate unlawful, defamatory, or harmful content, or to breach the security of any system without authorization.</li>
+            <li><strong>Reviewing Tool Actions:</strong> Koda allows automated agents to propose file edits or system actions. You agree that you are solely responsible for reviewing and approving each action before executing it.</li>
+          </ul>
+        </section>
+
+        <section id="ai-caveats">
+          <h2>3. AI Output Caveats</h2>
+          <p>Koda interfaces with external generative artificial intelligence systems. AI models can hallucinate, omit critical facts, or produce flawed code. You agree that all outputs must be independently reviewed and tested before being used in production.</p>
+        </section>
+
+        <section id="third-parties">
+          <h2>4. Third-Party Services</h2>
+          <p>Koda connects directly to third-party providers (such as Google, Anthropic, and OpenAI). Your use of those providers is governed by their respective terms of service and acceptable use policies.</p>
+        </section>
+
+        <section id="disclaimer-warranty">
+          <h2>5. No Warranty</h2>
+          <p>Koda is provided on an &ldquo;AS IS&rdquo; and &ldquo;AS AVAILABLE&rdquo; basis, without warranties of any kind, whether express, implied, or statutory, including warranties of merchantability, fitness for a particular purpose, or non-infringement.</p>
+        </section>
+
+        <section id="limitation-liability">
+          <h2>6. Limitation of Liability</h2>
+          <p>To the maximum extent permitted by law, <strong>[REPLACE: legal entity or proprietor name]</strong> shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or loss of profits, data, or business opportunities arising from your use of Koda.</p>
+        </section>
+
+        <section id="termination">
+          <h2>7. Termination</h2>
+          <p>You may stop using Koda at any time by uninstalling the application and deleting your local data. We may suspend or terminate your license if you breach these Terms.</p>
+        </section>
+
+        <section id="governing-law">
+          <h2>8. Governing Law &amp; Jurisdiction</h2>
+          <p>These Terms shall be governed by and construed in accordance with the laws of India. The courts situated in <strong>[REPLACE: governing law/jurisdiction]</strong> shall have exclusive jurisdiction over any disputes arising under these Terms.</p>
+          <p>Questions? Contact us at: <a href="mailto:aarancooldki@gmail.com">aarancooldki@gmail.com</a></p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <!-- Shared Footer -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand-wrap">
+        <div class="site-footer__huge-wordmark" aria-hidden="true">koda</div>
+      </div>
+      <div class="site-footer__content">
+        <div class="site-footer__links">
+          <a href="/capabilities.html">Capabilities</a>
+          <a href="/byoa.html">Providers</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/pricing.html">Pricing</a>
+          <a href="/download.html">Download</a>
+          <a href="/docs.html">Docs</a>
+        </div>
+                <div class="legal-links-row" style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px;">
+          <a href="/privacy.html" class="text-muted">Privacy</a>
+          <a href="/terms.html" class="text-muted">Terms</a>
+          <a href="/cookies.html" class="text-muted">Cookies</a>
+          <a href="/disclaimer.html" class="text-muted">Disclaimer</a>
+          <a href="/licenses.html" class="text-muted">Licenses</a>
+          <a href="/accessibility.html" class="text-muted">Accessibility</a>
+          <a href="mailto:aarancooldki@gmail.com" class="text-muted">Contact: aarancooldki@gmail.com</a>
+        </div>
+      </div>
+
+      <!-- Legal Links Row -->
+      <div class="legal-links-row" role="navigation" aria-label="Legal and compliance links">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/cookies.html">Cookies</a>
+        <a href="/disclaimer.html">Disclaimer</a>
+        <a href="/licenses.html">Licenses</a>
+        <a href="/accessibility.html">Accessibility</a>
+        <a href="mailto:aarancooldki@gmail.com">Contact</a>
+      </div>
+
+      <div class="site-footer__bottom">
+        <span class="type-small text-muted">&copy; <span id="current-year">2026</span> [REPLACE: legal entity or proprietor name] &middot; kodadev.in</span>
+        <span class="type-data text-muted">Local workspace runtime</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/scripts/koda-shared.js"></script>
+</body>
+</html>
+

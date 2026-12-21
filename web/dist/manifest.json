@@ -1,0 +1,18 @@
+{
+  "name": "KODA // Unified AI Workspace",
+  "short_name": "KODA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070b",
+  "theme_color": "#05070b",
+  "orientation": "any",
+  "description": "Unified AI Workspace runtime for kodadev.in",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

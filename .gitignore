@@ -1,0 +1,66 @@
+# Koda runtime data and build artifacts
+.koda/
+.koda-cache/
+/dist/
+*.exe
+*.exe~
+*~
+*.bak*
+*.tmp
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.txt
+
+# Python virtual environments & dependencies
+**/voice-env/
+**/__pycache__/
+*.pyc
+
+# Environment variables & local secrets (NEVER commit credentials)
+.env
+.env.local
+.env.*.local
+
+# OS & editor files
+.vercel/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+.vercel
+
+# Frontend build output
+# web/dist/ (tracked for Go embed.FS)
+
+# Additional local environment files
+.env.*
+!.env.example
+
+# Local credentials and key files
+*.pem
+*.key
+credentials.json
+service-account*.json
+
+# Exclude Serby workspace and its nested data
+Serby/
+
+scratch/
+
+# Rust / Tauri build outputs
+**/target/
+src-tauri/target/
+
+# Node / Remotion dependencies & renders
+node_modules/
+**/node_modules/
+remotion/out/
+remotion/renders/
+
+# Unrelated local scratch projects
+SUNDAY - Copy/
+

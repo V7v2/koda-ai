@@ -1,0 +1,32 @@
+# Root directories that are not needed on Vercel static hosting
+/Serby/
+/SUNDAY - Copy/
+/remotion/
+/src-tauri/
+/cmd/
+/internal/
+/migrations/
+
+# Binaries and caches
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.task
+*.lnk
+.koda/
+.git/
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+**/node_modules/
+target/
+**/target/
+
+# Explicitly ensure web/dist assets are NEVER ignored
+!web/dist/
+!web/dist/**
+!web/dist/scripts/
+!web/dist/scripts/**

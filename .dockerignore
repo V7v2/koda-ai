@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env*
+*.env
+.koda
+.koda-cache
+*.exe
+*.tmp
+*.bak*
+scratch
+Serby
+tests
+docs
+*.md
+.vercel
+node_modules

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Koda | Independent AI Workspace & Agent Gateway</title>
+  <meta name="application-name" content="KODA // Unified AI Workspace" />
+  <meta name="description" content="A desktop workspace that attaches persistent memory and human-in-the-loop tool approvals to any external AI provider." />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles/koda.css?v=20261031" />
+  <script>
+    (function() {
+      try {
+        const theme = localStorage.getItem('koda-theme-v3') || 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch(e) {}
+    })();
+  </script>
+  <script src="/scripts/lenis.min.js"></script>
+  <style id="landing-scrollytelling-styles">
+    /* Continuous scrollytelling canvas: eliminates the "drawer sliding into another page" look */
+    .page-sheet {
+      position: relative !important;
+      z-index: 10 !important;
+      background-color: transparent !important;
+      border-top: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      margin-top: 0 !important;
+      padding-top: var(--space-4) !important;
+    }
+
+    /* Hero elements hardware acceleration */
+    .hero {
+      position: relative;
+      z-index: 5;
+    }
+
+    .hero__content {
+      will-change: transform, opacity;
+      transform-origin: center left;
+    }
+
+    .hero-live-panel {
+      will-change: transform, box-shadow;
+      transform-style: preserve-3d;
+      transform-origin: center center;
+    }
+
+    /* Kinetic Masked Typography (Simple Studio style) */
+    .kinetic-masked {
+      overflow: hidden !important;
+      display: block;
+    }
+
+    .kinetic-line-inner {
+      display: inline-block;
+      transform: translate3d(0, 105%, 0);
+      opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+    }
+
+    .kinetic-masked.is-in-view .kinetic-line-inner {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+
+    /* Spring Cards (3 Value Pillars & Panels) */
+    .kinetic-card {
+      opacity: 0;
+      transform: translate3d(0, 24px, 0) scale(0.965);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+      will-change: transform, opacity;
+    }
+
+    .kinetic-card.is-revealed {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .kinetic-card:hover {
+      border-color: rgba(255, 255, 255, 0.3) !important;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Subtle breathing glow on live indicator dots */
+    .status-dot--approved {
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+      animation: landing-pulse-dot 3s ease-in-out infinite;
+    }
+
+    @keyframes landing-pulse-dot {
+      0%, 100% { box-shadow: 0 0 6px rgba(16, 185, 129, 0.3); opacity: 1; }
+      50% { box-shadow: 0 0 14px rgba(16, 185, 129, 0.7); opacity: 0.85; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Video Layer & Fallback -->
+  <div class="bg-fallback" aria-hidden="true"></div>
+  <div class="video-layer" aria-hidden="true"></div>
+  <div class="video-shade" aria-hidden="true"></div>
+
+  <!-- Shared Navigation -->
+  <header class="site-nav" id="site-nav">
+    <div class="site-nav__inner">
+      <a href="/" class="site-nav__brand">koda</a>
+      
+      <nav class="site-nav__menu" id="site-menu" aria-label="Main navigation">
+        <a href="/capabilities.html" class="site-nav__link">Capabilities</a>
+        <a href="/byoa.html" class="site-nav__link">Providers</a>
+        <a href="/architecture.html" class="site-nav__link">Architecture</a>
+        <a href="/quickstart.html" class="site-nav__link">Quickstart</a>
+      </nav>
+
+      <div class="site-nav__actions">
+        <button type="button" class="btn-icon" id="theme-toggle" aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a href="/auth/google/login?return_to=/app" class="btn btn-secondary nav-signin-btn" style="border-radius: 9999px; padding: 7px 16px; font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;">Sign In</a>
+        <a href="/auth/google/login?return_to=/app" class="btn btn-secondary nav-signup-btn" style="border-radius: 9999px; padding: 7px 16px; font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;">Sign Up</a>
+        <a href="/auth/google/login?return_to=/app" class="btn btn-primary nav-cta" style="border-radius: 9999px; padding: 8px 20px; font-weight: 600; white-space: nowrap;">Try Koda</a>
+        <button type="button" class="btn-icon nav-mobile-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero__content">
+      <div class="status-indicator" style="margin-bottom: 12px; display: inline-flex;">
+        <span class="status-dot status-dot--approved"></span>
+        <span class="type-data" style="letter-spacing: 0.05em; font-weight: 600;">INTELLIGENT AI WORKSPACE</span>
+      </div>
+      <h1 class="type-display" style="letter-spacing: -0.03em;">Your AI forgets.<br>Koda keeps the notes.</h1>
+      <p class="type-body text-muted" style="max-width: 540px; margin-top: 16px; font-size: 17px; line-height: 1.55;">The managed AI workspace that attaches persistent memory, autonomous multi-model routing, and human approval gates to every turn. Free to explore with managed credits.</p>
+      
+      <div class="hero__actions" style="margin-top: 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+        <a href="/auth/google/login?return_to=/app" class="btn btn-primary" style="padding: 12px 28px; border-radius: 9999px; font-weight: 600; font-size: 15px;">Try Koda &rarr;</a>
+        <a href="/download.html" class="btn btn-secondary" style="padding: 12px 22px; border-radius: 9999px; font-size: 14px;">Download for Desktop</a>
+      </div>
+
+      <!-- Sample Capability Pills (ChatGPT / Gemini style) -->
+      <div style="margin-top: 28px; display: flex; gap: 8px; flex-wrap: wrap;">
+        <span class="type-data" style="font-size: 12px; padding: 4px 12px; border-radius: 9999px; background: var(--button-secondary-bg); border: 1px solid var(--line); color: var(--text);">&bull; Persistent Memory</span>
+        <span class="type-data" style="font-size: 12px; padding: 4px 12px; border-radius: 9999px; background: var(--button-secondary-bg); border: 1px solid var(--line); color: var(--text);">&bull; Multi-Model Debate</span>
+        <span class="type-data" style="font-size: 12px; padding: 4px 12px; border-radius: 9999px; background: var(--button-secondary-bg); border: 1px solid var(--line); color: var(--text);">&bull; Human Tool Gates</span>
+        <span class="type-data" style="font-size: 12px; padding: 4px 12px; border-radius: 9999px; background: var(--button-secondary-bg); border: 1px solid var(--line); color: var(--text);">&bull; Zero Telemetry</span>
+      </div>
+    </div>
+
+    <!-- Right Live Interactive Panel -->
+    <div class="panel hero-live-panel">
+      <div class="panel-header">
+        <span class="type-small" style="font-weight: 600;">Workspace Memory &amp; Approval Gate</span>
+        <span class="type-data text-muted">v2.4-active</span>
+      </div>
+
+      <!-- Two Pinned Memory Rows -->
+      <div class="memory-row">
+        <div>
+          <div style="font-size: 14px; font-weight: 600;">Production Architecture &amp; Directives</div>
+          <span class="type-data text-muted">Pinned workspace memory &middot; Injected into every turn</span>
+        </div>
+        <span class="type-data" style="font-weight: 600;">~1.2k tok</span>
+      </div>
+
+      <div class="memory-row">
+        <div>
+          <div style="font-size: 14px; font-weight: 600;">Data Boundary &amp; Zero-Logging Policy</div>
+          <span class="type-data text-muted">Encrypted locally &middot; Keys never leave your machine</span>
+        </div>
+        <span class="type-data" style="font-weight: 600;">~850 tok</span>
+      </div>
+
+      <!-- One Interactive Approval Row -->
+      <div class="approval-row">
+        <div>
+          <div style="font-size: 14px; font-weight: 600;">deploy_production_service</div>
+          <div class="status-indicator" style="margin-top: 4px;">
+            <span class="status-dot status-dot--pending" id="hero-status-dot"></span>
+            <span id="hero-status-label" class="type-small">Pending operator sign-off</span>
+          </div>
+        </div>
+        <div class="approval-actions">
+          <button type="button" class="btn btn-secondary" id="hero-reject-btn" style="padding: 6px 14px; min-height: 32px; font-size: 13px; border-radius: 9999px;">Reject</button>
+          <button type="button" class="btn btn-primary" id="hero-approve-btn" style="padding: 6px 16px; min-height: 32px; font-size: 13px; border-radius: 9999px;">Approve</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page Sheet (kiro.dev style scroll reveal container) -->
+  <div class="page-sheet" id="page-sheet">
+
+  <!-- Gemini-style 3 Value Pillars -->
+  <section class="section" style="padding-top: var(--space-4); padding-bottom: var(--space-6);">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+      <div class="panel" style="padding: 24px; border-radius: 14px;">
+        <div class="status-indicator" style="margin-bottom: 12px;">
+          <span class="status-dot status-dot--approved"></span>
+          <span class="type-data" style="font-weight: 600;">VISUALIZE &amp; CREATE</span>
+        </div>
+        <h3 class="type-h2" style="font-size: 20px; margin-bottom: 8px;">Persistent Memory</h3>
+        <p class="type-small text-muted" style="line-height: 1.6; font-size: 13.5px;">Turn long sessions into durable project memory notes. Important rules, code schemas, and facts are pinned and injected into every prompt turn without context drift.</p>
+      </div>
+
+      <div class="panel" style="padding: 24px; border-radius: 14px;">
+        <div class="status-indicator" style="margin-bottom: 12px;">
+          <span class="status-dot status-dot--approved"></span>
+          <span class="type-data" style="font-weight: 600;">COMPARE &amp; DEBATE</span>
+        </div>
+        <h3 class="type-h2" style="font-size: 20px; margin-bottom: 8px;">Multi-Model Consensus</h3>
+        <p class="type-small text-muted" style="line-height: 1.6; font-size: 13.5px;">Route prompts across top AI engines (Gemini, Claude, GPT-4o). Run parallel debates where models critique each other's code and synthesize a verified conclusion.</p>
+      </div>
+
+      <div class="panel" style="padding: 24px; border-radius: 14px;">
+        <div class="status-indicator" style="margin-bottom: 12px;">
+          <span class="status-dot status-dot--approved"></span>
+          <span class="type-data" style="font-weight: 600;">CONTROL &amp; AUDIT</span>
+        </div>
+        <h3 class="type-h2" style="font-size: 20px; margin-bottom: 8px;">Fail-Closed Tool Gates</h3>
+        <p class="type-small text-muted" style="line-height: 1.6; font-size: 13.5px;">Never let an autonomous AI execute terminal commands or write files blindly. Consequential tools pause instantly for your explicit sign-off in an append-only ledger.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1: Approvals Ledger Table -->
+  <section class="section" id="approvals">
+    <div class="section-head">
+      <h2 class="type-h2">Audit every agent action</h2>
+      <p class="type-body text-muted">Consequential tools stay paused until you verify arguments and sign off.</p>
+    </div>
+
+    <div class="panel">
+      <div class="table-filter-bar">
+        <button type="button" class="chip chip--filter is-active" data-filter="all">All (6)</button>
+        <button type="button" class="chip chip--filter" data-filter="approved">Approved (4)</button>
+        <button type="button" class="chip chip--filter" data-filter="rejected">Rejected (2)</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>Tool execution</th>
+              <th>Actor</th>
+              <th>Status</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-status="approved">
+              <td><strong>workspace.snapshot_audit_summary</strong></td>
+              <td class="type-data">system</td>
+              <td>
+                <span class="status-indicator">
+                  <span class="status-dot status-dot--approved"></span>
+                  <span>Approved</span>
+                </span>
+              </td>
+              <td class="type-data text-muted">Today 18:13</td>
+            </tr>
+            <tr data-status="approved">
+              <td><strong>workspace.pin_memory_note</strong></td>
+              <td class="type-data">operator</td>
+              <td>
+                <span class="status-indicator">
+                  <span class="status-dot status-dot--approved"></span>
+                  <span>Approved</span>
+                </span>
+              </td>
+              <td class="type-data text-muted">Today 18:12</td>
+            </tr>
+            <tr data-status="rejected">
+              <td><strong>workspace.external_shell</strong></td>
+              <td class="type-data">agent</td>
+              <td>
+                <span class="status-indicator">
+                  <span class="status-dot status-dot--rejected"></span>
+                  <span>Rejected</span>
+                </span>
+              </td>
+              <td class="type-data text-muted">Today 17:45</td>
+            </tr>
+            <tr data-status="approved">
+              <td><strong>workspace.export_archive</strong></td>
+              <td class="type-data">operator</td>
+              <td>
+                <span class="status-indicator">
+                  <span class="status-dot status-dot--approved"></span>
+                  <span>Approved</span>
+                </span>
+              </td>
+              <td class="type-data text-muted">Today 16:30</td>
+            </tr>
+            <tr data-status="approved">
+              <td><strong>workspace.rotate_vault_key</strong></td>
+              <td class="type-data">admin</td>
+              <td>
+                <span class="status-indicator">
+                  <span class="status-dot status-dot--approved"></span>
+                  <span>Approved</span>
+                </span>
+              </td>
+              <td class="type-data text-muted">Today 14:10</td>
+            </tr>
+            <tr data-status="rejected">
+              <td><strong>workspace.delete_project</strong></td>
+              <td class="type-data">guest</td>
+              <td>
+                <span class="status-indicator">
+                  <span class="status-dot status-dot--rejected"></span>
+                  <span>Rejected</span>
+                </span>
+              </td>
+              <td class="type-data text-muted">Yesterday</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Memory Engine -->
+  <section class="section" id="memory">
+    <div class="section-head">
+      <h2 class="type-h2">Persistent context without drift</h2>
+      <p class="type-body text-muted">Pinned architecture rules and facts inject into prompts with strict token budgets.</p>
+    </div>
+
+    <div class="panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <span class="type-small">Workspace token allocation</span>
+        <span class="type-data">~308 / 8,000 tok pinned</span>
+      </div>
+      <div style="width: 100%; height: 6px; background: var(--line); border-radius: 9999px; overflow: hidden; margin-bottom: 24px;">
+        <div style="width: 4%; height: 100%; background: var(--text);"></div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <details class="faq-item" style="border-bottom: 1px solid var(--line);">
+          <summary style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Multi-Provider Adapter Specification</span>
+            <span class="type-data text-muted">~94 tok &middot; Show details</span>
+          </summary>
+          <p class="type-small text-muted">Defines strict provider interfaces for OpenAI, Anthropic, Gemini, Grok, and DeepSeek with capability reporting and zero silent fallbacks.</p>
+        </details>
+
+        <details class="faq-item" style="border-bottom: none;">
+          <summary style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Bounded Agent Security Policy</span>
+            <span class="type-data text-muted">~76 tok &middot; Show details</span>
+          </summary>
+          <p class="type-small text-muted">All write actions require explicit operator sign-off and append immutable records to the local audit ledger.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Data Boundary -->
+  <section class="section" id="privacy">
+    <div class="section-head">
+      <h2 class="type-h2">Local control by architecture</h2>
+      <p class="type-body text-muted">Your keys, memory and files stay on your machine. Only the prompt goes to the provider you pick.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="type-small">Stays on your machine</span>
+          <span class="status-indicator">
+            <span class="status-dot status-dot--approved"></span>
+            <span>Local</span>
+          </span>
+        </div>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 14.5px;">
+          <li>&bull; AES-256 encrypted credential vault</li>
+          <li>&bull; Project memory notes and instructions</li>
+          <li>&bull; Local task ledger and file snippets</li>
+          <li>&bull; Append-only security audit trail</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="type-small">Transmitted over TLS</span>
+          <span class="status-indicator">
+            <span class="status-dot status-dot--pending"></span>
+            <span>Provider</span>
+          </span>
+        </div>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 14.5px;">
+          <li>&bull; Compiled prompt text payload</li>
+          <li>&bull; Selected pinned context items</li>
+          <li>&bull; Direct API authentication header</li>
+          <li>&bull; Zero third-party telemetry or proxies</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: External Providers -->
+  <section class="section" id="providers">
+    <div class="section-head">
+      <h2 class="type-h2">Connect top external models</h2>
+      <p class="type-body text-muted">Route turns across ChatGPT, Claude, Gemini, Perplexity, DeepSeek, and Grok.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;">
+      <div class="panel" style="padding: 18px;">
+        <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">ChatGPT</div>
+        <span class="type-data text-muted">GPT-4o / o3-mini</span>
+      </div>
+      <div class="panel" style="padding: 18px;">
+        <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">Claude</div>
+        <span class="type-data text-muted">3.7 Sonnet / Haiku</span>
+      </div>
+      <div class="panel" style="padding: 18px;">
+        <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">Gemini</div>
+        <span class="type-data text-muted">2.0 Flash / 2.5 Pro</span>
+      </div>
+      <div class="panel" style="padding: 18px;">
+        <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">Perplexity</div>
+        <span class="type-data text-muted">Sonar Pro / Search</span>
+      </div>
+      <div class="panel" style="padding: 18px;">
+        <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">DeepSeek</div>
+        <span class="type-data text-muted">R1 Reasoner / V3</span>
+      </div>
+      <div class="panel" style="padding: 18px;">
+        <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">Grok</div>
+        <span class="type-data text-muted">Grok 3 / xAI</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Quickstart -->
+  <section class="section" id="quickstart">
+    <div class="section-head">
+      <h2 class="type-h2">Start in thirty seconds</h2>
+      <p class="type-body text-muted">A single self-contained binary with zero external runtime dependencies.</p>
+    </div>
+
+    <div class="panel" style="font-family: var(--font-mono); font-size: 13px; line-height: 1.8;">
+      <div style="color: var(--text-muted);"># 1. Download and run the standalone daemon</div>
+      <div>.\koda.exe</div>
+      <div style="color: var(--text-muted); margin-top: 12px;"># 2. Open the local workspace in any browser</div>
+      <div>http://127.0.0.1:8420/app.html</div>
+    </div>
+  </section>
+
+  <!-- Section 7: Frequently Asked Questions -->
+  <section class="section" id="faq">
+    <div class="section-head">
+      <h2 class="type-h2">Frequently asked questions</h2>
+      <p class="type-body text-muted">Clear answers on security, offline operation, and provider keys.</p>
+    </div>
+
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>Does Koda require paid API subscriptions to try?</summary>
+        <p class="type-body">No. Koda connects directly to your existing AI accounts with zero API keys required, completely free forever.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Where are provider credentials stored?</summary>
+        <p class="type-body">Secrets are encrypted on disk via AES-256-GCM in your local vault file. They are never sent to browser bundles or third-party servers.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can agents run commands without permission?</summary>
+        <p class="type-body">No. All state-altering tools require explicit human sign-off through the approval queue before execution.</p>
+      </details>
+    </div>
+  </section>
+
+    </div>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand-wrap">
+        <div class="site-footer__huge-wordmark" aria-hidden="true">koda</div>
+      </div>
+      <div class="site-footer__content">
+        <div class="site-footer__links">
+          <a href="/capabilities.html">Capabilities</a>
+          <a href="/byoa.html">Providers</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/quickstart.html">Quickstart</a>
+          <a href="/koda.exe">Download</a>
+        </div>
+                <div class="legal-links-row" style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px;">
+          <a href="/privacy.html" class="text-muted">Privacy</a>
+          <a href="/terms.html" class="text-muted">Terms</a>
+          <a href="/cookies.html" class="text-muted">Cookies</a>
+          <a href="/disclaimer.html" class="text-muted">Disclaimer</a>
+          <a href="/licenses.html" class="text-muted">Licenses</a>
+          <a href="/accessibility.html" class="text-muted">Accessibility</a>
+          <a href="mailto:aarancooldki@gmail.com" class="text-muted">Contact: aarancooldki@gmail.com</a>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span class="type-small text-muted">&copy; <span id="current-year">2026</span> Koda &middot; kodadev.in</span>
+        <span class="type-data text-muted">Local workspace runtime</span>
+      </div>
+    </div>
+  </footer>
+
+    <script type="module" src="/scripts/koda-shared.js?v=20261114_auth_v12"></script>
+  <script type="module" id="landing-scrollytelling" src="/scripts/landing-scrollytelling.js?v=20261109"></script>
+</body>
+</html>
+

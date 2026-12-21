@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy &mdash; Koda (kodadev.in)</title>
+  <meta name="description" content="Official Privacy Policy for Koda: local data storage, direct AI provider connections, and zero tracking." />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles/koda.css?v=20261031" />
+  <script>
+    (function() {
+      try {
+        const stored = localStorage.getItem('koda-theme-v3');
+        if (stored === 'light' || stored === 'dark') {
+          document.documentElement.setAttribute('data-theme', stored);
+        } else if (stored === 'system') {
+          const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="bg-fallback" aria-hidden="true"></div>
+  <div class="video-layer" aria-hidden="true"></div>
+  <div class="video-shade" aria-hidden="true"></div>
+
+  <!-- Shared Header Nav -->
+  <header class="site-nav" id="site-nav">
+    <div class="site-nav__inner">
+      <a href="/" class="site-nav__brand">koda</a>
+      
+      <nav class="site-nav__menu" id="site-menu" aria-label="Main navigation">
+        <a href="/capabilities.html" class="site-nav__link">Capabilities</a>
+        <a href="/byoa.html" class="site-nav__link">Providers</a>
+        <a href="/architecture.html" class="site-nav__link">Architecture</a>
+        <a href="/pricing.html" class="site-nav__link">Pricing</a>
+        <a href="/download.html" class="site-nav__link">Download</a>
+      </nav>
+
+      <div class="site-nav__actions">
+        <button type="button" class="btn-icon" id="theme-toggle" aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a href="/app.html" class="btn btn-primary nav-cta">Open workspace</a>
+        <button type="button" class="btn-icon nav-mobile-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="legal-container">
+    <div class="draft-notice" role="alert">
+      <strong>DRAFT: pending legal review</strong> &mdash; This draft document is prepared for internal compliance and developer demonstration. It must be reviewed and approved by qualified legal counsel prior to formal publication.
+    </div>
+
+    <div class="legal-grid">
+      <!-- Sticky Table of Contents -->
+      <aside class="legal-toc" aria-label="Table of contents">
+        <div class="legal-toc__title">Contents</div>
+        <a href="#overview" class="legal-toc__link">1. Overview</a>
+        <a href="#data-collected" class="legal-toc__link">2. What Data We Collect</a>
+        <a href="#storage" class="legal-toc__link">3. Where Data is Stored</a>
+        <a href="#third-parties" class="legal-toc__link">4. Third-Party Services</a>
+        <a href="#retention" class="legal-toc__link">5. Data Retention &amp; Deletion</a>
+        <a href="#security" class="legal-toc__link">6. Security Measures</a>
+        <a href="#children" class="legal-toc__link">7. Children's Privacy</a>
+        <a href="#contact" class="legal-toc__link">8. Contact &amp; Grievance</a>
+      </aside>
+
+      <!-- Legal Text (68ch measure) -->
+      <article class="legal-content">
+        <h1>Privacy Policy</h1>
+        <p class="type-data text-muted">Last updated: [REPLACE: effective date]</p>
+
+        <section id="overview">
+          <h2>1. Overview</h2>
+          <p>This Privacy Policy explains how <strong>[REPLACE: legal entity or proprietor name]</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;), registered at <strong>[REPLACE: registered address]</strong>, handles data when you use the Koda desktop application and related websites at kodadev.in.</p>
+          <p>Koda is built as a local-first software tool. We do not operate a centralized cloud database for your prompts or workspace files. Your data resides on your own computer.</p>
+        </section>
+
+        <section id="data-collected">
+          <h2>2. What Data We Collect</h2>
+          <p>We believe in data minimization. Here is exactly what data is handled:</p>
+          <ul>
+            <li><strong>Local Workspace Content:</strong> Prompts, conversation messages, task items, architecture notes, and local execution history. This data is created by you and stored exclusively on your local workstation.</li>
+            <li><strong>Third-Party API Credentials:</strong> When you provide your own API keys for AI providers (such as Google Gemini, Anthropic Claude, or OpenAI), these keys are stored locally on your machine and encrypted with AES-256-GCM.</li>
+            <li><strong>Google Sign-In Profile:</strong> If you connect Google OpenID Connect, we receive your basic public profile details (subject ID, name, email address, profile picture URL). We do not request Google Drive or Gmail permissions.</li>
+            <li><strong>Technical Cookies:</strong> We set strictly functional, HttpOnly session cookies to secure communication between your browser and the local Go daemon running on loopback (<code>127.0.0.1</code>).</li>
+            <li><strong>Zero Tracking or Analytics:</strong> We do not collect analytics, telemetry, advertising IDs, device fingerprints, or crash dumps.</li>
+          </ul>
+        </section>
+
+        <section id="storage">
+          <h2>3. Where Data is Stored</h2>
+          <p>All workspace data is saved directly on your local workstation inside the <code>.koda/data/</code> directory. We do not copy, sync, or transmit your workspace files to any Koda server.</p>
+        </section>
+
+        <section id="third-parties">
+          <h2>4. Third-Party Services</h2>
+          <p>Koda connects to third-party services only at your explicit direction:</p>
+          <ul>
+            <li><strong>Google Authentication:</strong> Used for optional operator identity verification. When signing in, your browser communicates directly with Google's authentication servers.</li>
+            <li><strong>AI Providers of Your Choice:</strong> When you send a prompt, Koda transmits that prompt directly from your machine to the chosen model provider's official API endpoint (for example, Google, Anthropic, OpenAI, DeepSeek, or Perplexity) over TLS. Your interactions are governed by that provider's own terms and privacy policy.</li>
+          </ul>
+          <p>We do not proxy or inspect your AI requests through an intermediate server.</p>
+        </section>
+
+        <section id="retention">
+          <h2>5. Data Retention &amp; Deletion</h2>
+          <p>Because your data lives on your device, you have complete control over retention:</p>
+          <ul>
+            <li><strong>Export:</strong> You can export your full workspace state at any time via the <strong>Export JSON</strong> control.</li>
+            <li><strong>Deletion:</strong> You can reset your session in the app or delete the local <code>.koda/data/</code> folder on your computer to permanently remove all stored items.</li>
+          </ul>
+        </section>
+
+        <section id="security">
+          <h2>6. Security Measures</h2>
+          <p>We employ standard technical measures to safeguard your data on your machine:</p>
+          <ul>
+            <li><strong>AES-256-GCM Encryption:</strong> API keys are encrypted at rest using an envelope key stored with restricted file permissions (0600).</li>
+            <li><strong>Loopback Isolation:</strong> The daemon binds exclusively to local loopback (<code>127.0.0.1</code>) and validates Origin and Host headers to block cross-site probing and DNS rebinding attacks.</li>
+            <li><strong>Human-in-the-Loop Tool Gates:</strong> Restricted actions like file writes or terminal commands require explicit operator approval.</li>
+          </ul>
+        </section>
+
+        <section id="children">
+          <h2>7. Children's Privacy</h2>
+          <p>Koda is a developer tool and is not intended for use by individuals under the age of 13 (or under 18 without parental consent). We do not knowingly collect personal data from children.</p>
+        </section>
+
+        <section id="contact">
+          <h2>8. Contact &amp; Grievance Redressal</h2>
+          <p>If you have questions about this Privacy Policy or wish to exercise your rights under applicable privacy laws, please contact:</p>
+          <p>
+            <strong>Privacy Team:</strong> <a href="mailto:aarancooldki@gmail.com">aarancooldki@gmail.com</a><br>
+            <strong>Grievance Officer:</strong> [REPLACE: grievance officer name and email]<br>
+            <strong>Address:</strong> [REPLACE: registered address]
+          </p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <!-- Shared Footer -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand-wrap">
+        <div class="site-footer__huge-wordmark" aria-hidden="true">koda</div>
+      </div>
+      <div class="site-footer__content">
+        <div class="site-footer__links">
+          <a href="/capabilities.html">Capabilities</a>
+          <a href="/byoa.html">Providers</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/pricing.html">Pricing</a>
+          <a href="/download.html">Download</a>
+          <a href="/docs.html">Docs</a>
+        </div>
+                <div class="legal-links-row" style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px;">
+          <a href="/privacy.html" class="text-muted">Privacy</a>
+          <a href="/terms.html" class="text-muted">Terms</a>
+          <a href="/cookies.html" class="text-muted">Cookies</a>
+          <a href="/disclaimer.html" class="text-muted">Disclaimer</a>
+          <a href="/licenses.html" class="text-muted">Licenses</a>
+          <a href="/accessibility.html" class="text-muted">Accessibility</a>
+          <a href="mailto:aarancooldki@gmail.com" class="text-muted">Contact: aarancooldki@gmail.com</a>
+        </div>
+      </div>
+
+      <!-- Legal Links Row -->
+      <div class="legal-links-row" role="navigation" aria-label="Legal and compliance links">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/cookies.html">Cookies</a>
+        <a href="/disclaimer.html">Disclaimer</a>
+        <a href="/licenses.html">Licenses</a>
+        <a href="/accessibility.html">Accessibility</a>
+        <a href="mailto:aarancooldki@gmail.com">Contact</a>
+      </div>
+
+      <div class="site-footer__bottom">
+        <span class="type-small text-muted">&copy; <span id="current-year">2026</span> [REPLACE: legal entity or proprietor name] &middot; kodadev.in</span>
+        <span class="type-data text-muted">Local workspace runtime</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/scripts/koda-shared.js"></script>
+</body>
+</html>
+

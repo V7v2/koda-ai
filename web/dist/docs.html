@@ -1,0 +1,289 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentation &mdash; Koda (kodadev.in)</title>
+  <meta name="description" content="Technical documentation and API reference for the Koda local workspace daemon: endpoints, CLI parameters, and MCP configuration." />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles/koda.css?v=20261031" />
+  <script>
+    (function() {
+      try {
+        const theme = localStorage.getItem('koda-theme-v3') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Background Video Layer & Fallback -->
+  <div class="bg-fallback" aria-hidden="true"></div>
+  <div class="video-layer" aria-hidden="true"></div>
+  <div class="video-shade" aria-hidden="true"></div>
+
+  <!-- Shared Navigation -->
+  <header class="site-nav" id="site-nav">
+    <div class="site-nav__inner">
+      <a href="/" class="site-nav__brand">koda</a>
+      
+      <nav class="site-nav__menu" id="site-menu" aria-label="Main navigation">
+        <a href="/capabilities.html" class="site-nav__link">Capabilities</a>
+        <a href="/byoa.html" class="site-nav__link">Providers</a>
+        <a href="/architecture.html" class="site-nav__link">Architecture</a>
+        <a href="/pricing.html" class="site-nav__link">Pricing</a>
+        <a href="/download.html" class="site-nav__link">Download</a>
+      </nav>
+
+      <div class="site-nav__actions">
+        <button type="button" class="btn-icon" id="theme-toggle" aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a href="/app.html" class="btn btn-primary nav-cta">Open workspace</a>
+        <button type="button" class="btn-icon nav-mobile-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Header -->
+  <section class="section" style="padding-top: var(--space-8); padding-bottom: var(--space-4);">
+    <div class="section-head">
+      <span class="type-data text-muted">API SPECIFICATION &amp; CLI REFERENCE &middot; v0.1.0</span>
+      <h1 class="type-display" style="font-size: clamp(2.4rem, 5vw, 4rem); margin-top: 10px;">Developer documentation.</h1>
+      <p class="type-body text-muted" style="max-width: 720px; margin-top: 14px;">The Koda daemon exposes a clean, self-documenting JSON-RPC and REST interface over local loopback. Integrate scripts, trigger workflows, or build custom local extensions.</p>
+    </div>
+  </section>
+
+  <!-- REST Endpoints Table -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="type-h2">Core HTTP endpoints</h2>
+      <p class="type-body text-muted">Base URL: <span class="type-data">http://127.0.0.1:8420/api/v1/</span></p>
+    </div>
+
+    <div class="panel" style="overflow-x: auto; padding: 0;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Path</th>
+            <th>Description</th>
+            <th>Auth Required</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="chip type-data">GET</span></td>
+            <td><span class="type-data">/bootstrap</span></td>
+            <td>Initializes UI state, projects list, models matrix, and runtime status.</td>
+            <td><span class="type-data text-muted">Public (Loopback)</span></td>
+          </tr>
+          <tr>
+            <td><span class="chip type-data">POST</span></td>
+            <td><span class="type-data">/conversations/turns</span></td>
+            <td>Submits a new chat turn; streams token events via Server-Sent Events (SSE).</td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+          </tr>
+          <tr>
+            <td><span class="chip type-data">GET</span></td>
+            <td><span class="type-data">/projects/:id/context-preview</span></td>
+            <td>Returns exact assembled system prompt and pinned token calculations.</td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+          </tr>
+          <tr>
+            <td><span class="chip type-data">POST</span></td>
+            <td><span class="type-data">/workspace/context</span></td>
+            <td>Creates a new project note or architectural context pin.</td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+          </tr>
+          <tr>
+            <td><span class="chip type-data">POST</span></td>
+            <td><span class="type-data">/workspace/tools/request</span></td>
+            <td>Submits a pending tool approval request to the operator queue.</td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+          </tr>
+          <tr>
+            <td><span class="chip type-data">POST</span></td>
+            <td><span class="type-data">/workspace/tools/resolve</span></td>
+            <td>Executes or denies an approval request based on operator sign-off.</td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+          </tr>
+          <tr>
+            <td><span class="chip type-data">GET</span></td>
+            <td><span class="type-data">/workspace/snapshot</span></td>
+            <td>Exports full project state as Markdown or JSON archive.</td>
+            <td><span class="status-indicator"><span class="status-dot status-dot--approved"></span> Yes</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CLI Reference -->
+  <section class="section">
+    <div class="panel" style="max-width: 800px; margin: 0 auto; padding: var(--space-6);">
+      <h2 class="type-h2" style="font-size: 20px;">CLI flags &amp; parameters</h2>
+      
+      <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px;">
+        <div style="border-bottom: 1px solid var(--panel-border); padding-bottom: 12px;">
+          <div class="type-data" style="font-weight: 700; color: #fff;">-port &lt;int&gt;</div>
+          <div class="type-small text-muted" style="margin-top: 4px;">TCP port to listen on. Default: 8420. If occupied, specify an alternate free port.</div>
+        </div>
+
+        <div style="border-bottom: 1px solid var(--panel-border); padding-bottom: 12px;">
+          <div class="type-data" style="font-weight: 700; color: #fff;">-data-dir &lt;path&gt;</div>
+          <div class="type-small text-muted" style="margin-top: 4px;">Directory for persistent state and encrypted secrets. Default: <span class="type-data">.koda/data</span>.</div>
+        </div>
+
+        <div style="border-bottom: 1px solid var(--panel-border); padding-bottom: 12px;">
+          <div class="type-data" style="font-weight: 700; color: #fff;">-demo</div>
+          <div class="type-small text-muted" style="margin-top: 4px;">Bootstraps workspace with sample architecture context items and initial demo task.</div>
+        </div>
+
+        <div>
+          <div class="type-data" style="font-weight: 700; color: #fff;">-v</div>
+          <div class="type-small text-muted" style="margin-top: 4px;">Enables verbose diagnostic logging to stdout.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security Audit & Finding A-1 Changelog (Feature 2) -->
+  <section class="section">
+    <div class="panel" style="max-width: 800px; margin: 0 auto; padding: var(--space-6);">
+      <div class="status-indicator" style="margin-bottom: 8px;">
+        <span class="status-dot status-dot--approved"></span>
+        <span class="type-data">SECURITY_AUDIT_LOG &middot; FINDING_A1</span>
+      </div>
+      <h2 class="type-h2" style="font-size: 20px;">Security finding A-1 resolution</h2>
+      <p class="type-body text-muted" style="margin-top: 6px;">
+        During the architecture and security audit, vulnerability <strong>Finding A-1</strong> was identified and permanently resolved.
+      </p>
+
+      <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--panel-border); border-radius: 8px; padding: 14px; margin-top: 14px; font-size: 13px; line-height: 1.6;">
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--panel-border); padding-bottom: 8px; margin-bottom: 8px;">
+          <span style="font-weight: 700; color: #fff;">Affected Endpoint</span>
+          <span class="type-data" style="color: #fff;">GET /api/v1/projects/{id}/context-preview</span>
+        </div>
+        <div><strong>Vulnerability:</strong> The prompt assembly and pinned context preview route was accessible over loopback without explicit session token verification, potentially allowing unauthorized local processes or browser tabs to inspect pinned workspace memory.</div>
+        <div style="margin-top: 6px;"><strong>Resolution:</strong> Strict session token verification via <span class="type-data">X-Koda-Session-Token</span> header, Bearer token, or secure session cookie. Missing or invalid tokens immediately reject with <span class="type-data">HTTP 401 Unauthorized</span> and record a security incident in the audit ledger.</div>
+        <div style="margin-top: 6px;"><strong>Regression Test:</strong> <span class="type-data">internal/server/auth_test.go:TestContextPreviewRequiresSessionAuthorization</span> (Passing 100%).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Permission Tiers Architecture (Feature 4) -->
+  <section class="section">
+    <div class="panel" style="max-width: 800px; margin: 0 auto; padding: var(--space-6);">
+      <h2 class="type-h2" style="font-size: 20px;">Permission tier model (Tiers 0, 1, 2)</h2>
+      <p class="type-body text-muted" style="margin-top: 6px;">
+        Koda enforces explicit execution boundaries to prevent accidental or malicious actions by autonomous agents.
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 16px;">
+        <div style="border-left: 3px solid #ffffff; padding-left: 12px;">
+          <div style="font-weight: 700; color: #fff; font-size: 14px;">Tier 0 &mdash; Autonomous Read-Only</div>
+          <div class="type-body text-muted" style="font-size: 13px; margin-top: 2px;">
+            Read queries, prompt previews, token estimations, and system status. Safe for autonomous agent execution. Enforced via loopback session token to block external web scripts.
+          </div>
+        </div>
+
+        <div style="border-left: 3px solid #8b929e; padding-left: 12px;">
+          <div style="font-weight: 700; color: #fff; font-size: 14px;">Tier 1 &mdash; Workspace Mutation</div>
+          <div class="type-body text-muted" style="font-size: 13px; margin-top: 2px;">
+            Creating context notes, toggling pinned memory, modifying task plans, and exporting state snapshots. Requires operator session token and writes to the append-only audit trail.
+          </div>
+        </div>
+
+        <div style="border-left: 3px solid #e7e9ee; padding-left: 12px;">
+          <div style="font-weight: 700; color: #fff; font-size: 14px;">Tier 2 &mdash; Restricted External Execution</div>
+          <div class="type-body text-muted" style="font-size: 13px; margin-top: 2px;">
+            Consequential actions outside the sandbox: shell command execution, file system modifications, and outbound network calls. Execution halts and creates a pending approval card requiring explicit human operator sign-off before proceeding.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Deployment & Self-Hosting Guide (Feature 9) -->
+  <section class="section">
+    <div class="panel" style="max-width: 800px; margin: 0 auto; padding: var(--space-6);">
+      <h2 class="type-h2" style="font-size: 20px;">Self-hosting &amp; deployment guide</h2>
+      <p class="type-body text-muted" style="margin-top: 6px;">
+        Architectural reference for running Koda locally, in containers, and on edge appliances.
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px;">
+        <div style="border-bottom: 1px solid var(--panel-border); padding-bottom: 14px;">
+          <div style="font-weight: 700; color: #fff; font-size: 14px;">1. Local Workstation (Primary &amp; Recommended)</div>
+          <p class="type-body text-muted" style="font-size: 13px; margin-top: 4px;">
+            Zero runtime dependencies. Run the single self-contained binary on Windows, macOS, or Linux:
+          </p>
+          <pre class="type-data" style="background: rgba(255,255,255,0.04); padding: 10px; border-radius: 6px; margin-top: 6px; font-size: 12px; overflow-x: auto;">koda.exe -port 8420 -data-dir .koda/data</pre>
+        </div>
+
+        <div style="border-bottom: 1px solid var(--panel-border); padding-bottom: 14px;">
+          <div style="font-weight: 700; color: #fff; font-size: 14px;">2. Windows Service / Background Daemon</div>
+          <p class="type-body text-muted" style="font-size: 13px; margin-top: 4px;">
+            For unattended 24/7 exhibition booths, configure as a Windows Task Scheduler job running on system startup without console window.
+          </p>
+        </div>
+
+        <div style="border-bottom: 1px solid var(--panel-border); padding-bottom: 14px;">
+          <div style="font-weight: 700; color: #fff; font-size: 14px;">3. Docker Container Architecture</div>
+          <p class="type-body text-muted" style="font-size: 13px; margin-top: 4px;">
+            Standard Alpine or distroless container for private cloud self-hosting:
+          </p>
+          <pre class="type-data" style="background: rgba(255,255,255,0.04); padding: 10px; border-radius: 6px; margin-top: 6px; font-size: 12px; overflow-x: auto;">docker run -d -p 8420:8420 -v koda-data:/app/.koda/data --name koda-daemon koda:latest</pre>
+        </div>
+
+        <div>
+          <div style="font-weight: 700; color: #fff; font-size: 14px;">4. Edge Evaluation (Raspberry Pi &amp; Coolify) &middot; [Planned / Untested]</div>
+          <p class="type-body text-muted" style="font-size: 13px; margin-top: 4px;">
+            <strong>Honest Evaluation:</strong> Koda compiles cleanly for <span class="type-data">GOOS=linux GOARCH=arm64</span> with an idle memory footprint under 24 MB. Edge deployment on Raspberry Pi 4/5 or Coolify self-hosted PaaS is architecturally supported via the standard binary, but has not yet completed full physical hardware qualification for tomorrow's exhibition. For the October 31 exhibition, use the verified local workstation binary.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shared Footer -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand-wrap">
+        <div class="site-footer__huge-wordmark" aria-hidden="true">koda</div>
+      </div>
+      <div class="site-footer__content">
+        <div class="site-footer__links">
+          <a href="/capabilities.html">Capabilities</a>
+          <a href="/byoa.html">Providers</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/pricing.html">Pricing</a>
+          <a href="/download.html">Download</a>
+          <a href="/docs.html">Docs</a>
+          <a href="/legal.html">Legal</a>
+        </div>
+                <div class="legal-links-row" style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px;">
+          <a href="/privacy.html" class="text-muted">Privacy</a>
+          <a href="/terms.html" class="text-muted">Terms</a>
+          <a href="/cookies.html" class="text-muted">Cookies</a>
+          <a href="/disclaimer.html" class="text-muted">Disclaimer</a>
+          <a href="/licenses.html" class="text-muted">Licenses</a>
+          <a href="/accessibility.html" class="text-muted">Accessibility</a>
+          <a href="mailto:aarancooldki@gmail.com" class="text-muted">Contact: aarancooldki@gmail.com</a>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span class="type-small text-muted">&copy; <span id="current-year">2026</span> Koda &middot; kodadev.in</span>
+        <span class="type-data text-muted">Local workspace runtime</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/scripts/koda-shared.js?v=20261030"></script>
+</body>
+</html>
+

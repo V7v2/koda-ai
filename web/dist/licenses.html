@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Licenses & Notices &mdash; Koda (kodadev.in)</title>
+  <meta name="description" content="Open source software licenses and third-party notices for Koda." />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles/koda.css?v=20261031" />
+  <script>
+    (function() {
+      try {
+        const stored = localStorage.getItem('koda-theme-v3');
+        if (stored === 'light' || stored === 'dark') {
+          document.documentElement.setAttribute('data-theme', stored);
+        } else if (stored === 'system') {
+          const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="bg-fallback" aria-hidden="true"></div>
+  <div class="video-layer" aria-hidden="true"></div>
+  <div class="video-shade" aria-hidden="true"></div>
+
+  <!-- Shared Header Nav -->
+  <header class="site-nav" id="site-nav">
+    <div class="site-nav__inner">
+      <a href="/" class="site-nav__brand">koda</a>
+      
+      <nav class="site-nav__menu" id="site-menu" aria-label="Main navigation">
+        <a href="/capabilities.html" class="site-nav__link">Capabilities</a>
+        <a href="/byoa.html" class="site-nav__link">Providers</a>
+        <a href="/architecture.html" class="site-nav__link">Architecture</a>
+        <a href="/pricing.html" class="site-nav__link">Pricing</a>
+        <a href="/download.html" class="site-nav__link">Download</a>
+      </nav>
+
+      <div class="site-nav__actions">
+        <button type="button" class="btn-icon" id="theme-toggle" aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a href="/app.html" class="btn btn-primary nav-cta">Open workspace</a>
+        <button type="button" class="btn-icon nav-mobile-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="legal-container">
+    <div class="draft-notice" role="alert">
+      <strong>DRAFT: pending legal review</strong> &mdash; Open source license attribution and third-party notices.
+    </div>
+
+    <div class="legal-grid">
+      <aside class="legal-toc" aria-label="Table of contents">
+        <div class="legal-toc__title">Contents</div>
+        <a href="#koda-license" class="legal-toc__link">1. Koda Core License</a>
+        <a href="#trademarks" class="legal-toc__link">2. Trademarks</a>
+        <a href="#go-stdlib" class="legal-toc__link">3. Go Standard Library</a>
+        <a href="#fonts" class="legal-toc__link">4. Fonts</a>
+      </aside>
+
+      <article class="legal-content">
+        <h1>Licenses &amp; Notices</h1>
+        <p class="type-data text-muted">Last updated: [REPLACE: effective date]</p>
+
+        <section id="koda-license">
+          <h2>1. Koda Core License</h2>
+          <p>&copy; 2026 <strong>[REPLACE: legal entity or proprietor name]</strong>. All rights reserved.</p>
+          <p>The Koda core runtime and user interface are provided for developer evaluation and autonomous workflow orchestration. Source code is licensed under the terms accompanying the repository.</p>
+        </section>
+
+        <section id="trademarks">
+          <h2>2. Trademarks</h2>
+          <p>Koda, the Koda logo, and kodadev.in are trademarks or service marks of <strong>[REPLACE: legal entity or proprietor name]</strong>. Other company names, product names, and model identifiers (such as Google Gemini, OpenAI ChatGPT, Anthropic Claude, Perplexity, DeepSeek, and Meta Llama) are trademarks of their respective owners and are used solely for descriptive compatibility purposes.</p>
+        </section>
+
+        <section id="go-stdlib">
+          <h2>3. Go Runtime &amp; Standard Library</h2>
+          <p>The Koda backend is compiled using Go 1.24 and relies exclusively on the official Go Standard Library (zero external third-party Go module dependencies in <code>go.mod</code>).</p>
+          <p><strong>License:</strong> BSD 3-Clause License<br>
+          <strong>Copyright:</strong> &copy; The Go Authors.</p>
+        </section>
+
+        <section id="fonts">
+          <h2>4. Self-Hosted Webfonts</h2>
+          <p>Koda bundles self-hosted webfonts locally to prevent third-party font tracking:</p>
+
+          <h3>Bricolage Grotesque</h3>
+          <p>Designed by Mathieu Triay.<br>
+          Licensed under the SIL Open Font License, Version 1.1 (OFL-1.1).<br>
+          Copyright &copy; 2023 The Bricolage Grotesque Project Authors.</p>
+
+          <h3>IBM Plex Mono</h3>
+          <p>Designed by Mike Abbink, Bold Monday and IBM.<br>
+          Licensed under the SIL Open Font License, Version 1.1 (OFL-1.1).<br>
+          Copyright &copy; 2017 IBM Corp. with Reserved Font Name &ldquo;Plex&rdquo;.</p>
+
+          <p>SIL Open Font License terms: <a href="https://scripts.sil.org/OFL" target="_blank" rel="noopener noreferrer">https://scripts.sil.org/OFL</a></p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <!-- Shared Footer -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand-wrap">
+        <div class="site-footer__huge-wordmark" aria-hidden="true">koda</div>
+      </div>
+      <div class="site-footer__content">
+        <div class="site-footer__links">
+          <a href="/capabilities.html">Capabilities</a>
+          <a href="/byoa.html">Providers</a>
+          <a href="/architecture.html">Architecture</a>
+          <a href="/pricing.html">Pricing</a>
+          <a href="/download.html">Download</a>
+          <a href="/docs.html">Docs</a>
+        </div>
+                <div class="legal-links-row" style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px;">
+          <a href="/privacy.html" class="text-muted">Privacy</a>
+          <a href="/terms.html" class="text-muted">Terms</a>
+          <a href="/cookies.html" class="text-muted">Cookies</a>
+          <a href="/disclaimer.html" class="text-muted">Disclaimer</a>
+          <a href="/licenses.html" class="text-muted">Licenses</a>
+          <a href="/accessibility.html" class="text-muted">Accessibility</a>
+          <a href="mailto:aarancooldki@gmail.com" class="text-muted">Contact: aarancooldki@gmail.com</a>
+        </div>
+      </div>
+
+      <!-- Legal Links Row -->
+      <div class="legal-links-row" role="navigation" aria-label="Legal and compliance links">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/cookies.html">Cookies</a>
+        <a href="/disclaimer.html">Disclaimer</a>
+        <a href="/licenses.html">Licenses</a>
+        <a href="/accessibility.html">Accessibility</a>
+        <a href="mailto:aarancooldki@gmail.com">Contact</a>
+      </div>
+
+      <div class="site-footer__bottom">
+        <span class="type-small text-muted">&copy; <span id="current-year">2026</span> [REPLACE: legal entity or proprietor name] &middot; kodadev.in</span>
+        <span class="type-data text-muted">Local workspace runtime</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/scripts/koda-shared.js"></script>
+</body>
+</html>
+

@@ -242,14 +242,22 @@ async function bootstrap() {
   const urlParams = new URLSearchParams(window.location.search);
   const isAuthSuccess = urlParams.get("auth") === "success";
 
-  // Enforce authentication gate on web: unauthenticated visitors must sign in with Google
+  const isDesktop = typeof window !== "undefined" && (
+    window.location.hostname === "tauri.localhost" ||
+    window.location.protocol === "tauri:" ||
+    !!window.__TAURI_INTERNALS__ ||
+    !!window.__TAURI__ ||
+    !!window.__KODA_DESKTOP__
+  );
+
+  // Enforce authentication gate on web: unauthenticated visitors must sign in
   if (!isAuthed && !isDesktop && !isAuthSuccess) {
     const authErr = urlParams.get("error") || urlParams.get("auth_error");
     if (authErr) {
       window.location.replace(`/login?error=${encodeURIComponent(authErr)}`);
       return;
     }
-    window.location.replace("/auth/google/login?return_to=/app");
+    window.location.replace("/login?return_to=/app");
     return;
   }
 

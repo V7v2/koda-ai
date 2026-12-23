@@ -1620,8 +1620,6 @@ function renderUsageSection(s) {
   const keys = Array.isArray(s.userApiKeys) ? s.userApiKeys : [];
   const keyMap = new Map(keys.map(k => [k.providerId, k]));
   const aiRouterRec = keyMap.get("airouter");
-  const aiRouterReady = !!s.airouterConfigured || !!aiRouterRec?.configured;
-
   const aiRouterFailed = aiRouterRec?.status === "failed";
   const aiRouterReady = (!!s.airouterConfigured || !!aiRouterRec?.configured) && !aiRouterFailed;
 

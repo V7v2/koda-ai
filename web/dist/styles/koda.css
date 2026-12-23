@@ -2613,6 +2613,45 @@ textarea.composer-textarea:active,
   .nav-signup-btn {
     display: none !important;
   }
+  .workspace-shell,
+  .workspace-main,
+  .chat-area,
+  .composer,
+  .composer__box,
+  .composer__toolbar,
+  .topbar,
+  .topbar__left,
+  .topbar__right,
+  [role="banner"],
+  main {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .topbar,
+  [role="banner"] {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 52px;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .topbar__right {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .composer__toolbar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chat-area {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .starter-grid,
+  .prompt-grid {
+    grid-template-columns: 1fr !important;
+  }
 }
 
 /* Android & iPhone Modern Devices (<= 480px) */

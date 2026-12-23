@@ -165,6 +165,7 @@ type TaskItem struct {
 // Project represents a workspace container with shared instructions, context, and conversations.
 type Project struct {
 	ID                 string               `json:"id"`
+	UserID             string               `json:"userId,omitempty"`
 	Name               string               `json:"name"`
 	Slug               string               `json:"slug"`
 	Description        string               `json:"description"`

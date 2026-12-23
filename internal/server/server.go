@@ -1246,7 +1246,8 @@ func (s *Server) handleCreateProject(w http.ResponseWriter, r *http.Request) {
 		s.store.RecordAudit("security_guard", "security.secrets_redacted", name,
 			fmt.Sprintf("Redacted %d secret pattern(s) from project definition %q", dRedactions+sRedactions, name))
 	}
-	proj, err := s.store.CreateProject(name, desc, sysInst)
+	userID, _ := s.resolveUserID(r)
+	proj, err := s.store.CreateProjectForUser(userID, name, desc, sysInst)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "STORE_ERROR", err.Error())
 		return
@@ -1256,6 +1257,26 @@ func (s *Server) handleCreateProject(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 	projID := r.PathValue("id")
+	existing, err := s.store.GetProject(projID)
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, http.StatusNotFound, "NOT_FOUND", err.Error())
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "STORE_ERROR", err.Error())
+		return
+	}
+	if existing.UserID != "" {
+		userID, uErr := s.resolveUserID(r)
+		if uErr != nil {
+			writeError(w, http.StatusUnauthorized, "UNAUTHORIZED_SESSION", "Valid session authentication is required")
+			return
+		}
+		if existing.UserID != userID {
+			writeError(w, http.StatusForbidden, "FORBIDDEN", "You do not have permission to modify this project")
+			return
+		}
+	}
 	var body struct {
 		Name               string `json:"name"`
 		Description        string `json:"description"`
@@ -1290,6 +1311,26 @@ func (s *Server) handleUpdateProject(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleDeleteProject(w http.ResponseWriter, r *http.Request) {
 	projID := r.PathValue("id")
+	existing, err := s.store.GetProject(projID)
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, http.StatusNotFound, "NOT_FOUND", err.Error())
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "STORE_ERROR", err.Error())
+		return
+	}
+	if existing.UserID != "" {
+		userID, uErr := s.resolveUserID(r)
+		if uErr != nil {
+			writeError(w, http.StatusUnauthorized, "UNAUTHORIZED_SESSION", "Valid session authentication is required")
+			return
+		}
+		if existing.UserID != userID {
+			writeError(w, http.StatusForbidden, "FORBIDDEN", "You do not have permission to delete this project")
+			return
+		}
+	}
 	if len(s.store.ListProjects()) <= 1 {
 		writeError(w, http.StatusBadRequest, "LAST_PROJECT", "Cannot delete the last remaining workspace project")
 		return
@@ -1331,6 +1372,26 @@ func (s *Server) handleContextPreview(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleAddContextItem(w http.ResponseWriter, r *http.Request) {
 	projID := r.PathValue("id")
+	existing, err := s.store.GetProject(projID)
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, http.StatusNotFound, "NOT_FOUND", err.Error())
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "STORE_ERROR", err.Error())
+		return
+	}
+	if existing.UserID != "" {
+		userID, uErr := s.resolveUserID(r)
+		if uErr != nil {
+			writeError(w, http.StatusUnauthorized, "UNAUTHORIZED_SESSION", "Valid session authentication is required")
+			return
+		}
+		if existing.UserID != userID {
+			writeError(w, http.StatusForbidden, "FORBIDDEN", "You do not have permission to modify this project")
+			return
+		}
+	}
 	var body struct {
 		Title     string                 `json:"title"`
 		Kind      domain.ContextItemKind `json:"kind"`
@@ -1421,6 +1482,26 @@ func (s *Server) handleListTasks(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleAddTask(w http.ResponseWriter, r *http.Request) {
 	projID := r.PathValue("id")
+	existing, err := s.store.GetProject(projID)
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, http.StatusNotFound, "NOT_FOUND", err.Error())
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "STORE_ERROR", err.Error())
+		return
+	}
+	if existing.UserID != "" {
+		userID, uErr := s.resolveUserID(r)
+		if uErr != nil {
+			writeError(w, http.StatusUnauthorized, "UNAUTHORIZED_SESSION", "Valid session authentication is required")
+			return
+		}
+		if existing.UserID != userID {
+			writeError(w, http.StatusForbidden, "FORBIDDEN", "You do not have permission to modify this project")
+			return
+		}
+	}
 	var body struct {
 		Title       string              `json:"title"`
 		Description string              `json:"description"`

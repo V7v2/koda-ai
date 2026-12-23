@@ -355,11 +355,17 @@ func (s *Store) GetProject(projectID string) (domain.Project, error) {
 
 // CreateProject creates and persists a new project.
 func (s *Store) CreateProject(name, description, systemInstructions string) (domain.Project, error) {
+	return s.CreateProjectForUser("", name, description, systemInstructions)
+}
+
+// CreateProjectForUser creates and persists a new project owned by userID.
+func (s *Store) CreateProjectForUser(userID, name, description, systemInstructions string) (domain.Project, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	now := time.Now().UTC()
 	p := domain.Project{
 		ID:                 newID("proj"),
+		UserID:             userID,
 		Name:               name,
 		Slug:               slugify(name),
 		Description:        description,

@@ -45,7 +45,7 @@ export function renderSelect({ id, section, key, value, options, disabled = fals
     : `data-setting-section="${esc(section)}" data-setting-key="${esc(key)}"`;
 
   return `
-  <select id="${esc(id)}" class="koda-select" ${disabled ? 'disabled' : ''} ${dataAttr} data-action="select-setting" style="height:32px;padding:0 10px;background:rgba(255,255,255,0.06);border:1px solid var(--panel-border);color:var(--text);border-radius:6px;font-size:12.5px;font-family:inherit;cursor:pointer;">
+  <select id="${esc(id)}" class="koda-select" ${disabled ? 'disabled' : ''} ${dataAttr} data-action="select-setting" style="height:34px;line-height:34px;padding:0 12px;vertical-align:middle;background:rgba(255,255,255,0.06);border:1px solid var(--panel-border);color:var(--text);border-radius:6px;font-size:12.5px;font-family:inherit;cursor:pointer;box-sizing:border-box;">
     ${options.map(opt => `
       <option value="${esc(opt.value)}" ${opt.value === value ? 'selected' : ''}>${esc(opt.label)}</option>
     `).join('')}

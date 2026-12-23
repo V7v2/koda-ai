@@ -1851,15 +1851,15 @@ export function renderSettingsPage(activeSectionId, settings, searchQuery = "") 
     <!-- Main Settings Content Area -->
     <main class="settings-main" style="flex:1;display:flex;flex-direction:column;height:100vh;overflow-y:auto;">
       <!-- Sticky Top Header with Global Search -->
-      <header class="settings-header" style="position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--panel-border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+      <header class="settings-header" style="position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--panel-border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;max-width:100%;box-sizing:border-box;">
         <div>
           <h1 style="font-size:18px;font-weight:700;margin:0;color:var(--text);font-family:var(--font-display);">Settings</h1>
           <span style="font-size:12px;color:var(--text-muted);">Manage your Koda experience</span>
         </div>
 
-        <div style="display:flex;align-items:center;gap:12px;">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:100%;min-width:0;">
           <!-- Global Search Input -->
-          <div style="position:relative;width:240px;">
+          <div style="position:relative;flex:1 1 150px;min-width:130px;max-width:240px;">
             <input type="text" id="settings-global-search" class="koda-input" placeholder="Search settings..." value="${esc(searchQuery)}" data-action="search-settings" style="width:100%;height:32px;padding:0 28px 0 30px;background:rgba(255,255,255,0.05);border:1px solid var(--panel-border);border-radius:6px;font-size:12px;color:var(--text);" />
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:9px;top:9px;color:var(--text-muted);pointer-events:none;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             ${searchQuery ? `<button type="button" class="btn-icon" data-action="clear-settings-search" style="position:absolute;right:4px;top:4px;width:24px;height:24px;padding:0;background:none;border:none;color:var(--text-muted);cursor:pointer;">✕</button>` : ''}

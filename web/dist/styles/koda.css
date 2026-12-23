@@ -2535,13 +2535,22 @@ textarea.composer-textarea:active,
 /* Responsive Topbar on Narrow Phones / Foldables */
 @media (max-width: 480px) {
   .topbar {
-    padding: 0 10px !important;
+    padding: 6px 10px !important;
+    height: auto !important;
+    min-height: 48px !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
   .topbar__sess {
     display: none !important;
   }
   .topbar__actions {
     gap: 4px !important;
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
   }
   .topbar__actions .btn-icon {
     width: 34px !important;

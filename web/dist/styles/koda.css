@@ -2636,9 +2636,27 @@ textarea.composer-textarea:active,
     padding: 8px 10px;
     gap: 6px;
   }
-  .topbar__right {
+  .topbar__right,
+  .topbar__actions {
     flex-wrap: wrap;
+    max-width: 100%;
+    min-width: 0;
     gap: 6px;
+  }
+  .settings-topbar,
+  .settings-header,
+  .settings-main__header {
+    flex-wrap: wrap !important;
+    max-width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+  .settings-search,
+  input[placeholder*="Search settings"] {
+    width: auto !important;
+    flex: 1 1 160px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
   }
   .composer__toolbar {
     flex-wrap: wrap;

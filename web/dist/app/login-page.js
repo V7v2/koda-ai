@@ -175,11 +175,12 @@ function render() {
 
 async function init() {
   render();
+  const hasReturnTo = new URLSearchParams(window.location.search).has("return_to");
   try {
     const resp = await fetch("/api/v1/auth/status", { credentials: "include" });
     if (resp.ok) {
       const data = await resp.json();
-      if (data && data.authenticated) {
+      if (data && data.authenticated && !hasReturnTo) {
         window.location.replace(getSafeReturnTo());
         return;
       }
@@ -189,6 +190,7 @@ async function init() {
       }
     }
   } catch (_) {}
+  if (hasReturnTo) return;
   try {
     const boot = await kodaAPI.bootstrap();
     if (boot?.googleAuth?.authenticated) {

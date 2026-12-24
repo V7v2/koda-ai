@@ -1895,8 +1895,12 @@ function renderSearchResults(query, settings) {
   const q = query.toLowerCase().trim();
   const matched = [];
 
+  const EXTRA_KEYWORDS = {
+    account: "language region timezone locale avatar profile email password"
+  };
   for (const sec of SECTIONS_METADATA) {
-    if (sec.title.toLowerCase().includes(q) || sec.desc.toLowerCase().includes(q)) {
+    const kw = (EXTRA_KEYWORDS[sec.id] || "").toLowerCase();
+    if (sec.title.toLowerCase().includes(q) || sec.desc.toLowerCase().includes(q) || kw.includes(q)) {
       matched.push(sec);
     }
   }

@@ -199,13 +199,13 @@ export async function initAuthCta() {
 
   if (!isAuthenticated) {
     tryBtns.forEach(btn => {
-      btn.setAttribute("href", "/auth/google/login?return_to=/app");
+      btn.setAttribute("href", "/login?return_to=/app");
     });
     signinBtns.forEach(btn => {
-      btn.setAttribute("href", "/auth/google/login?return_to=/app");
+      btn.setAttribute("href", "/login?return_to=/app");
     });
     signupBtns.forEach(btn => {
-      btn.setAttribute("href", "/auth/google/login?return_to=/app");
+      btn.setAttribute("href", "/login?return_to=/app");
     });
   } else {
     tryBtns.forEach(btn => {

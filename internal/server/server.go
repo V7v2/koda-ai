@@ -3146,10 +3146,6 @@ func (s *Server) handleGoogleCallback(w http.ResponseWriter, r *http.Request) {
 	_ = s.store.SaveSession(sessionRecord)
 
 	cookieSameSite := http.SameSiteLaxMode
-	if s.cfg.IsHosted() && isRequestSecure(r) {
-		// Allow cross-origin authenticated fetch from hosted frontend (e.g. Vercel -> Railway HTTPS)
-		cookieSameSite = http.SameSiteNoneMode
-	}
 	http.SetCookie(w, &http.Cookie{
 		Name:     "koda_session",
 		Value:    sessID,

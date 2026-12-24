@@ -2745,7 +2745,7 @@ export function render() {
       return;
     }
 
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && !window.location.search.includes("auth=success")) {
       window.location.replace("/login?return_to=/app");
       return;
     }

@@ -21,6 +21,10 @@ function initVideoBackground() {
 }
 
 export async function reloadBootstrap(silent = true) {
+  if (typeof window !== "undefined" && window.location.search.includes("auth=success")) {
+    try { localStorage.removeItem("koda_session_token"); } catch (_) {}
+    try { kodaAPI.setSessionToken(""); } catch (_) {}
+  }
   let data;
   try {
     data = await kodaAPI.bootstrap();

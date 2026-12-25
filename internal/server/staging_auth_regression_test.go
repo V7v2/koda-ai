@@ -341,8 +341,8 @@ func TestMission0081_StagingCrossOriginOAuthCookiesAndLogout(t *testing.T) {
 	if sessionCookie == nil {
 		t.Fatalf("expected koda_session cookie on HTTPS staging callback")
 	}
-	if !sessionCookie.HttpOnly || !sessionCookie.Secure || sessionCookie.SameSite != http.SameSiteNoneMode {
-		t.Fatalf("expected HttpOnly+Secure+SameSite=None on staging HTTPS koda_session, got %+v", sessionCookie)
+	if !sessionCookie.HttpOnly || !sessionCookie.Secure || sessionCookie.SameSite != http.SameSiteLaxMode {
+		t.Fatalf("expected HttpOnly+Secure+SameSite=Lax on staging HTTPS koda_session, got %+v", sessionCookie)
 	}
 
 	// 3. Authenticated /api/v1/auth/status reflects caller's Google identity.

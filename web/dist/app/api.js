@@ -827,23 +827,29 @@ export const kodaAPI = {
   },
 
   async createConversation(payload = {}) {
-    const userEmail = _standaloneUser?.email || "guest";
-    const conv = {
-      id: "conv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
-      projectId: payload.projectId || "proj_genesis01",
-      userId: _standaloneUser?.id || "user_koda",
-      title: payload.title || "Workspace Session",
-      providerId: payload.providerId || "auto",
-      modelId: payload.modelId || "auto",
-      messages: [],
-      createdAt: new Date().toISOString(),
-    };
-    if (!_demoState.conversations) _demoState.conversations = [];
-    _demoState.conversations.unshift(conv);
-    try {
-      localStorage.setItem(`koda_conversations_v2_${userEmail}`, JSON.stringify(_demoState.conversations));
-    } catch (_) {}
-    return conv;
+    if (_isWebDemo) {
+      const userEmail = _standaloneUser?.email || "guest";
+      const conv = {
+        id: "conv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+        projectId: payload.projectId || "proj_genesis01",
+        userId: _standaloneUser?.id || "user_koda",
+        title: payload.title || "Workspace Session",
+        providerId: payload.providerId || "auto",
+        modelId: payload.modelId || "auto",
+        messages: [],
+        createdAt: new Date().toISOString(),
+      };
+      if (!_demoState.conversations) _demoState.conversations = [];
+      _demoState.conversations.unshift(conv);
+      try {
+        localStorage.setItem(`koda_conversations_v2_${userEmail}`, JSON.stringify(_demoState.conversations));
+      } catch (_) {}
+      return conv;
+    }
+    return requestJSON("/api/v1/conversations", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
 
   updateConversation(convId, payload) {
